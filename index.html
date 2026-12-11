@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Первый день Алисы</title>
+<meta name="description" content="Пиксельная визуальная новелла по карте пути сотрудника: проживите первый рабочий день Алисы как сейчас и как может быть.">
+<style>
+:root{--blue:#1d3d95;--blue2:#2a51b8;--yel:#ffd200;--ink:#232733;--mute:#5b6170;--bg:#eef0f4;--R:#e2463f;--Y:#f5a400;--G:#2e9e4f;--Rb:#fdeceb;--Yb:#fff4d6;--Gb:#e8f5ec;--sh:0 4px 16px rgba(29,61,149,.10);--ui:Verdana,Geneva,sans-serif;--story:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--ui);min-height:100vh;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+header h1{font:700 26px/1.15 var(--story);color:var(--blue);margin-right:auto}
+header nav{display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px;box-shadow:var(--sh)}
+header nav button{background:none;border-radius:999px;padding:8px 16px;font-weight:700;color:var(--blue);font-size:14px}
+header nav button[aria-pressed=true]{background:var(--blue);color:#fff}
+.card{background:#fff;border-radius:22px;box-shadow:var(--sh)}
+.tg{display:inline-block;color:#fff;font-weight:700;border-radius:999px;padding:3px 11px;font-size:12.5px;letter-spacing:.03em}
+.tg.a{background:var(--R)}.tg.b{background:var(--G)}
+/* меню */
+.intro{display:grid;grid-template-columns:320px 1fr;gap:20px}
+.persona{padding:22px;display:flex;flex-direction:column;gap:12px}
+.av{width:150px;height:150px;border-radius:28px;overflow:hidden;align-self:center;box-shadow:0 0 0 6px var(--yel)}.av canvas{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.nm{font:700 30px/1.1 var(--story);color:var(--blue);text-align:center}
+.rl{font-size:14px;color:var(--mute);text-align:center;margin-top:-6px}
+.quote{background:var(--yel);border-radius:16px;padding:12px 14px;font:italic 15px/1.45 var(--story)}
+.persona h4{font-size:13px;color:var(--blue)}
+.persona ul{list-style:none;display:grid;gap:5px;font-size:13.5px;line-height:1.35}
+.persona dl{display:grid;gap:6px;font-size:13.5px;line-height:1.35}.persona dt{font-weight:700;color:var(--blue)}
+.start{padding:30px 32px;display:flex;flex-direction:column;gap:16px}
+.start h2{font:700 36px/1.12 var(--story);color:var(--blue)}
+.start .lead{font:17px/1.55 var(--story)}
+.watch{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.watch div{background:var(--bg);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.4}.watch b{display:block;color:var(--blue);margin-bottom:2px}
+.eps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ep{position:relative;border-radius:20px;padding:20px;text-align:left;display:flex;flex-direction:column;gap:8px;background:#fff;box-shadow:var(--sh);transition:transform .15s;overflow:hidden}
+.ep:hover{transform:translateY(-2px)}
+.ep.a{border:2px solid #f3cfcd}.ep.b{border:2px solid #c9e8d3}
+.ep small{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:var(--mute)}
+.ep b{font:700 22px/1.2 var(--story)}
+.ep span{font-size:14px;color:var(--mute)}
+.ep em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--G)}
+.ep .playb{align-self:flex-start;margin-top:4px;background:var(--blue);color:#fff;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+.how{font-size:13.5px;color:var(--mute)}
+.decl{font-size:12px;color:var(--mute);margin-top:22px}
+/* сцена: визуальная новелла */
+.stage{position:fixed;inset:0;z-index:10;background:#0e1430;overflow:hidden;color:var(--ink);user-select:none;-webkit-user-select:none;cursor:pointer}
+.stage #cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;image-rendering:crisp-edges}
+.hidden{display:none!important}
+.top{position:absolute;top:0;left:0;right:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px 22px;flex-wrap:wrap;pointer-events:none;background:linear-gradient(rgba(10,14,36,.6),rgba(10,14,36,0))}
+.top>*{pointer-events:auto}
+.tl,.tr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hb{background:rgba(255,255,255,.94);border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;color:var(--blue);box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.hud .epc,.tl .epc{color:#fff}.epc.a{background:var(--R)}.epc.b{background:var(--G)}
+.steps{display:flex;align-items:center;gap:6px;margin-left:4px}
+.steps i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.35);border:2px solid #fff}
+.steps i.cur{background:var(--yel);transform:scale(1.25)}
+.steps span{color:#fff;font-weight:700;font-size:13px;margin-left:6px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.clock{font:700 19px/1 var(--ui);font-variant-numeric:tabular-nums}
+.meters{display:flex;gap:8px}
+.mt{background:rgba(255,255,255,.94);border-radius:14px;padding:6px 12px 7px;box-shadow:0 2px 10px rgba(0,0,0,.25);position:relative;width:186px}
+.mt .l{display:flex;flex-direction:column;font-size:10.5px;color:var(--mute);font-weight:700;line-height:1.25}
+.mt .l em{font-style:normal;color:var(--blue);margin-right:4px}
+.mt .l b{color:var(--ink);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt .bar{height:7px;border-radius:999px;background:#e3e6ee;margin-top:5px;overflow:hidden}
+.mt .bar i{display:block;height:100%;border-radius:999px;transition:width .6s ease,background .6s}
+.mt .d{position:absolute;right:10px;bottom:-14px;font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:2px 9px;opacity:0;pointer-events:none}
+.mt .d.on{animation:pop 1.9s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(-6px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
+.loc{position:absolute;z-index:3;left:14px;top:66px;background:rgba(14,20,48,.8);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:6px 14px 6px 12px;animation:in .45s ease-out;pointer-events:none}
+.loc::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--yel);margin-right:8px;vertical-align:1px}
+.tcard{position:absolute;left:0;right:0;top:30%;z-index:5;padding:20px;display:grid;justify-items:center;gap:4px;background:linear-gradient(90deg,rgba(14,20,48,0),rgba(14,20,48,.86) 22%,rgba(14,20,48,.86) 78%,rgba(14,20,48,0));color:#fff;text-align:center;pointer-events:none;animation:tc 2s forwards}
+.tcard small{font-size:13px;letter-spacing:.14em;font-weight:700;color:var(--yel);text-transform:uppercase}
+.tcard b{font:700 60px/1 var(--story)}
+.tcard span{font:20px/1.3 var(--story)}
+@keyframes tc{0%{opacity:0;transform:scaleY(.6)}12%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0}}
+.dlg{position:absolute;z-index:4;left:50%;bottom:18px;transform:translateX(-50%);width:min(1000px,calc(100% - 28px));min-height:128px;border-radius:20px;padding:26px 28px 18px;box-shadow:0 12px 40px rgba(0,0,0,.45);animation:in .25s ease-out}
+.dlg.s,.dlg.q{background:rgba(255,255,255,.97);border:3px solid #fff;outline:2px solid rgba(29,61,149,.25)}
+.dlg.n{background:rgba(14,20,48,.9);color:#f1f3fa;border:2px solid rgba(255,255,255,.18)}
+.dlg.t{background:rgba(240,236,255,.97);color:#3a3560;border:3px dashed #b3a8e8}
+.plate{position:absolute;top:-17px;left:26px;background:var(--blue);color:#fff;border-radius:12px 12px 12px 4px;padding:5px 16px;font-weight:700;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.plate small{font-weight:400;opacity:.88;font-size:12px;margin-left:8px}
+.plate:empty{display:none}
+.dlg.t .plate{background:#8a7ae0!important}
+.dlg.q .plate{background:var(--yel)!important;color:var(--blue)}
+.tx{font:20px/1.5 var(--story);min-height:60px}
+.dlg.t .tx{font-style:italic}
+.dlg.q .tx{font-weight:700;color:var(--blue)}
+.more{position:absolute;right:20px;bottom:10px;color:var(--blue);font-size:14px;animation:blink 1.1s infinite}
+.dlg.n .more{color:var(--yel)}.dlg.q .more{display:none}
+@keyframes blink{50%{opacity:.25}}
+.choices{position:absolute;z-index:5;left:50%;top:46%;transform:translate(-50%,-50%);width:min(620px,calc(100% - 28px));display:grid;gap:12px}
+.choices button{background:rgba(255,255,255,.97);border:2px solid var(--blue);border-radius:16px;padding:14px 20px;font:18px/1.35 var(--story);text-align:left;box-shadow:0 8px 26px rgba(0,0,0,.4);display:flex;gap:14px;align-items:center;transition:background .15s,color .15s,transform .15s;animation:in .3s ease-out both}
+.choices button:nth-child(2){animation-delay:.07s}.choices button:nth-child(3){animation-delay:.14s}
+.choices button span{flex:1}
+.choices button:hover{background:var(--blue);color:#fff;transform:scale(1.02)}
+.choices button kbd{flex:none;font:700 13px/1 var(--ui);background:var(--yel);color:var(--blue);border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+.art{position:absolute;z-index:3;top:110px;left:50%;transform:translateX(-50%);width:min(400px,34%);animation:in .35s ease-out;pointer-events:none}
+.art:empty{display:none}
+.ph0{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:14px 16px;font-size:14px;line-height:1.45}
+.ph0 h5{font-size:11.5px;letter-spacing:.06em;color:var(--mute);margin-bottom:8px;text-transform:uppercase}
+.ph0 .bb{background:var(--bg);border-radius:4px 16px 16px 16px;padding:9px 12px;font-size:14.5px;max-width:92%}
+.ph0 .bb.me{background:#fff2b8;border-radius:16px 4px 16px 16px;margin-left:auto}
+.ph0 .bb small{display:block;font-weight:700;color:var(--blue);font-size:12px;margin-bottom:2px}
+.ph0 .rx{margin-top:6px;font-size:13px;color:var(--mute)}
+.gaps{display:grid;gap:5px;margin-top:10px;font-size:13px}
+.gaps div{display:flex;gap:8px;align-items:baseline}.gaps b{flex:none;width:92px;color:var(--mute);font-size:12px}
+.gaps .no{color:var(--R);font-weight:700}.gaps .ok{color:var(--ink)}
+.brief{border-top:8px solid var(--yel)}.brief .gaps b{color:var(--blue)}
+.files{display:grid;gap:5px}.files div{background:var(--bg);border-radius:10px;padding:7px 10px;font-size:13.5px;display:flex;justify-content:space-between;gap:10px}.files span{color:var(--mute);font-size:12px;white-space:nowrap}
+.files.ok div{background:var(--Gb)}
+.warn{color:var(--R);font-weight:700;margin-top:8px;font-size:13px}.fine{color:var(--G);font-weight:700;margin-top:8px;font-size:13px}
+.ntf{position:absolute;z-index:6;left:50%;top:96px;transform:translateX(-50%);width:min(460px,calc(100% - 24px));background:rgba(255,255,255,.98);border:0;border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.5);padding:12px 16px;display:grid;grid-template-columns:44px 1fr;gap:2px 12px;text-align:left;color:var(--ink);animation:ntf .45s ease-out,buzz .45s .5s 3}
+.ntf i{grid-row:span 3;align-self:center;width:44px;height:44px;border-radius:12px;background:var(--G) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M4 4h16v11H8l-4 4z'/%3E%3C/svg%3E") center/24px no-repeat}
+.ntf b{font-size:11.5px;color:var(--mute);letter-spacing:.05em;text-transform:uppercase}
+.ntf span{font:16px/1.35 var(--story)}.ntf strong{color:var(--blue)}
+.ntf em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--blue);animation:blink 1.1s infinite}
+@keyframes ntf{from{transform:translate(-50%,-40px);opacity:0}}
+@keyframes buzz{25%{transform:translate(calc(-50% - 5px),0)}75%{transform:translate(calc(-50% + 5px),0)}}
+.dev{position:absolute;z-index:6;left:50%;top:calc(50% - 64px);transform:translate(-50%,-50%);width:min(470px,calc(100% - 24px));max-height:calc(100% - 270px);min-height:200px;overflow:auto;background:#fff;border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:16px 18px;display:flex;flex-direction:column;gap:10px;animation:devin .35s ease-out;cursor:default;font-size:14px;line-height:1.45}
+.dev.phone{border:10px solid #1f2433;border-radius:36px;padding-top:12px}
+.dev.card{border-top:12px solid var(--yel)}
+.dev.screen{border:9px solid #2b3350;border-radius:14px}
+@keyframes devin{from{opacity:0;transform:translate(-50%,-44%) scale(.96)}}
+.dv-h{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.dev .bb{background:var(--bg);border-radius:4px 16px 16px 16px;padding:9px 12px;font-size:14.5px;max-width:92%}
+.dev .bb.me{background:#fff2b8;border-radius:16px 4px 16px 16px;margin-left:auto}
+.dev .bb small{display:block;font-weight:700;color:var(--blue);font-size:12px;margin-bottom:2px}
+.att{display:block;margin-top:6px;font-size:12.5px;font-weight:700;color:var(--blue)}
+.doc{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid}.doc b{color:var(--blue)}.doc span{font-size:12.5px;color:var(--mute)}
+.dv-ask{font:700 16px/1.35 var(--story);color:var(--blue)}
+.dv-items{display:grid;gap:6px}
+.dv-items button{display:flex;justify-content:space-between;gap:12px;align-items:baseline;text-align:left;background:var(--bg);border:2px dashed #b3bdd6;border-radius:12px;padding:9px 12px;font-size:14px;transition:background .2s,border-color .2s}
+.dv-items button:hover{border-color:var(--blue);background:#e8ecf7}
+.dv-items button b{color:var(--blue)}.dv-items button span{color:var(--mute);font-weight:700;text-align:right}
+.dv-items button.on{border-style:solid;cursor:default;animation:in .25s ease-out}
+.dv-items .on.no{border-color:#f3b4b0;background:var(--Rb)}.dv-items .on.no span{color:var(--R)}
+.dv-items .on.ok{border-color:#a9dcb9;background:var(--Gb)}.dv-items .on.ok span{color:var(--G)}
+#dvs{display:grid;gap:8px}.rv{display:grid;gap:8px;animation:in .3s ease-out}
+.dv-step{justify-self:start;background:var(--blue);color:#fff;border-radius:999px;padding:10px 20px;font-weight:700;font-size:14.5px;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(29,61,149,.2)}}
+.dv-f{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid #e3e6ee;padding-top:10px;margin-top:auto}
+.dv-f small{color:var(--mute);font-size:12.5px}
+.dv-f .go[disabled]{opacity:.3;cursor:default}
+.chart{display:flex;align-items:flex-end;gap:5px;height:80px;padding:8px;background:var(--bg);border-radius:10px}.chart i{flex:1;background:var(--blue2);border-radius:3px 3px 0 0;transform-origin:bottom;animation:grow .7s ease-out both}
+@keyframes grow{from{transform:scaleY(0)}}
+.mapov{position:absolute;inset:0;z-index:9;background:rgba(10,14,36,.92);display:grid;grid-template-rows:auto 1fr auto;gap:10px;padding:14px 16px;cursor:default;transition:opacity .25s}
+.mapov.off{visibility:hidden;opacity:0;pointer-events:none}
+.mp-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#fff}.mp-h b{font:700 22px/1.2 var(--story)}
+.mp-c{font-size:14px;font-weight:700;color:#dfe4f2;margin-right:auto;display:flex;align-items:center;gap:8px}
+.mp-box{position:relative;align-self:center;justify-self:center;width:min(100%,calc((100vh - 130px)*16/9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.6);background:#eef0f4}
+.mp-box iframe{position:absolute;left:0;top:0;width:1920px;height:1080px;max-width:none;border:0;pointer-events:none;border-radius:0;box-shadow:none;aspect-ratio:auto;transform-origin:0 0}
+.mp-box.static{width:100%;box-shadow:var(--sh)}
+.mp-col{position:absolute;top:11.7%;height:83.2%;border-radius:12px;background:rgba(255,210,0,.13);box-shadow:inset 0 0 0 3px var(--yel);pointer-events:none}
+.mp-row{position:absolute;border-radius:14px;box-shadow:0 0 0 4px var(--yel),0 0 0 9999px rgba(10,14,36,.18);pointer-events:none;animation:mpp 1.6s ease-in-out infinite}
+.mp-row span{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);background:var(--yel);color:var(--blue);font-size:clamp(9px,1vw,13px);font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+@keyframes mpp{50%{box-shadow:0 0 0 7px rgba(255,210,0,.75),0 0 0 9999px rgba(10,14,36,.18)}}
+.mp-n{color:#dfe4f2;font-size:13px;text-align:center}
+.note .acts{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.note .ghost{background:var(--bg);color:var(--blue);border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
+.note .ghost:hover{background:#e1e6f3}
+.fade{position:absolute;inset:0;z-index:7;background:#0e1430;opacity:0;pointer-events:none;transition:opacity .5s}.fade.on{opacity:1}
+.go{align-self:flex-end;background:var(--blue);color:#fff;border-radius:999px;padding:8px 18px;font-weight:700;font-size:14px}
+.note{position:absolute!important;inset:0;z-index:8!important;background:rgba(14,20,48,.72);display:grid;place-items:center;padding:16px;overflow:auto;cursor:default}
+.note .card{width:min(600px,100%);padding:24px 26px;display:grid;gap:12px;animation:in .3s ease-out}
+.note small{font-size:12px;letter-spacing:.06em;font-weight:700;color:var(--mute);text-transform:uppercase}
+.note h3{font:700 25px/1.2 var(--story);color:var(--blue)}
+.note .pill{justify-self:start;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px}
+.pill.R{background:var(--Rb);color:var(--R)}.pill.Y{background:var(--Yb);color:#a86f00}.pill.G{background:var(--Gb);color:var(--G)}
+.note dl{display:grid;grid-template-columns:190px 1fr;gap:8px 14px;font-size:14.5px;line-height:1.4}
+.note dt{font-weight:700;color:var(--mute);font-size:13px}
+.note .key{border-radius:14px;padding:12px 14px;font-size:15px}
+.note .key b{display:block;font-size:12px;letter-spacing:.05em;margin-bottom:2px}
+.key.R{background:var(--Rb);border-left:6px solid var(--R)}.key.Y{background:var(--Yb);border-left:6px solid var(--Y)}.key.G{background:var(--Gb);border-left:6px solid var(--G)}
+.note .tool{font-size:13px;color:var(--mute)}
+.note .go{justify-self:end}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:18px;box-shadow:var(--sh);background:#fff}
+@media (max-width:900px){.intro,.eps,.watch{grid-template-columns:1fr}.start{padding:22px}.start h2{font-size:28px}}
+@media (max-width:1180px){.mt{width:160px}.steps span{display:none}}
+@media (max-width:760px),(max-height:640px){
+ .top{padding:8px 10px 14px;gap:6px}.hb{padding:5px 10px;font-size:12px}.clock{font-size:15px}.meters{gap:5px}.mt{width:104px;padding:5px 8px}.mt .l{flex-direction:column;gap:0;font-size:10px}.mt .bar{margin-top:3px}
+ .loc{top:112px;font-size:12px}.art{top:150px;width:calc(100% - 24px)}.dlg{padding:22px 16px 14px;bottom:10px;min-height:104px;border-radius:18px}.tx{font-size:16.5px;min-height:50px}
+ .choices button{font-size:15px;padding:11px 14px}.tcard b{font-size:44px}.tcard span{font-size:16px}
+ .ph0{font-size:13px;padding:11px 12px}.note dl{grid-template-columns:1fr;gap:2px 0}.note dd{margin-bottom:6px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="wrap">
+ <header><h1>Первый день Алисы</h1>
+  <nav aria-label="Разделы"><button data-v="menu" aria-pressed="true">Начало</button><button data-v="map" aria-pressed="false">Карта пути</button></nav></header>
+ <main id="view"></main>
+ <p class="decl">Учебный проект по курсу «Управление человеческими ресурсами», семинар «Визуализация и анализ опыта сотрудника». Персона Алисы — из задания семинара; первое задание, имена коллег, реплики и сроки — модель команды. Подготовлено с помощью ИИ-ассистента Claude (Anthropic).</p>
+</div>
+<div id="stage"></div>
+<script>
+const C={R:'#e2463f',Y:'#f5a400',G:'#2e9e4f'};
+const LN={R:'Проблемная точка',Y:'Есть трудности',G:'Всё хорошо'};
+const P={name:'Алиса',role:'менеджер по маркетинговым коммуникациям',
+ quote:'«Работаю на результат, сравниваю, анализирую, договариваюсь, формирую лучшие условия для компании»',
+ exp:[['Ожидает','понятный KPI и свободу действовать'],['Боится','потерять время на бюрократию и не показать результат'],['Адаптация','вторичная: профессиональная и организационная']]};
+const EP={a:{tag:'Серия 1',sub:'AS IS',name:'Как сейчас',desc:'Задание одной строкой в чате, пять версий стратегии, доступов нет, наставника нет.',done:'19:30',over:'1 ч 45 мин',overL:'переработки после 18:00',
+   boss:'Поставил задачу одной строкой и ушёл на встречи. Весь день недоступен, работу вечером не открыл.',task:'Одна строка в чате: нет цели, формата и точного срока. Критериев оценки нет.',start:{m:.75,rel:.5,cl:.5}},
+  b:{tag:'Серия 2',sub:'TO BE',name:'Как может быть',desc:'Тот же день, но к приходу Алисы подготовились: карточка задания, материалы, доступы, наставник.',done:'17:00',over:'0',overL:'переработки: ушла вовремя',
+   boss:'Объяснил, зачем нужна задача, сверил ожидания, нашёл 20 минут на разбор и отметил вклад Алисы при команде.',task:'Карточка задания: цель, три вопроса, формат на одну страницу, срок 17:00 и к кому идти с вопросами.',start:{m:.75,rel:.6,cl:.5}}};
+const CAST={
+ a:{name:'Алиса',role:'',hair:'#7a3f22',skin:'#f3c9a6',shirt:'#1d3d95',inner:'#ffffff',hs:'long',eye:'#6a4426',top:'jacket',badge:1,fem:1},
+ boss:{name:'Игорь Сергеевич',role:'руководитель отдела',hair:'#8d8d96',skin:'#e7b995',shirt:'#2b3350',inner:'#ffffff',hs:'short',eye:'#3a4a6a',top:'jacket',tie:1,gl:1},
+ men:{name:'Марина',role:'наставник',hair:'#b0502e',skin:'#efc6a6',shirt:'#2e9e4f',inner:'#f3ead8',hs:'pony',eye:'#3f7a4a',top:'cardigan',fem:1},
+ dima:{name:'Дима',role:'коллега',hair:'#4a3020',skin:'#e9b893',shirt:'#e07b2a',hs:'messy',eye:'#4a3020',top:'hoodie',plate:'#c9661d'},
+ olya:{name:'Оля',role:'аналитик',hair:'#1c1614',skin:'#f0cbb0',shirt:'#7a54b0',hs:'bun',eye:'#2b2433',top:'sweater',gl:1,fem:1},
+ it:{name:'IT-поддержка',role:'',hair:'#333333',skin:'#e9b893',shirt:'#2a8c8c',hs:'crop',eye:'#2b2433',top:'polo',headset:1}};
+const feel=m=>m>.8?['воодушевление','G']:m>.66?['уверенность','G']:m>.5?['напряжение','Y']:m>.38?['сомнение','Y']:m>.2?['раздражение','R']:['тревога','R'];
+const relW=v=>v>.8?['вовлечён, поддерживает','G']:v>.6?['внимателен','G']:v>.42?['пока нейтрален','Y']:v>.25?['занят, отвечает на бегу','Y']:['ему не до Алисы','R'];
+const clW=v=>v>.8?['ясно: цель, формат, срок','G']:v>.6?['в целом понятна','G']:v>.4?['пока неизвестна','Y']:v>.2?['размыта','R']:['непонятно, что нужно','R'];
+/* артефакты сцены */
+const chat=(from,text,extra,me)=>'<div class="ph0"><h5>Рабочий чат</h5><div class="bb'+(me?' me':'')+'"><small>'+from+'</small>'+text+'</div>'+(extra||'')+'</div>';
+const gaps=rows=>'<div class="gaps">'+rows.map(r=>'<div><b>'+r[0]+'</b><span class="'+(r[2]?'ok':'no')+'">'+r[1]+'</span></div>').join('')+'</div>';
+const ART={
+ task_a:chat('Игорь Сергеевич','Алиса, привет! Посмотри нашу маркетинговую стратегию, вечером расскажешь, что думаешь.',gaps([['Цель','не названа'],['Формат','не назван'],['Срок','«вечером»'],['Вопросы к','не сказано']])),
+ files:'<div class="ph0"><h5>Общая папка отдела</h5><div class="files"><div>Стратегия_финал.pptx<span>12 фев</span></div><div>Стратегия_финал2.pptx<span>3 мар</span></div><div>Стратегия_новая.pptx<span>19 мар</span></div><div>Копия Стратегия_финал.pptx<span>19 мар</span></div><div>Стратегия_правки ИС.pptx<span>2 апр</span></div></div><p class="warn">Пять версий. Какая актуальная — нигде не написано.</p></div>',
+ it_a:'<div class="ph0"><h5>IT-поддержка · автоответ</h5><div class="bb"><small>Заявка на доступ</small>Заявка на доступ к отчётам по продажам и CRM принята. Срок исполнения — до 3 рабочих дней.</div><p class="warn">Отчёты: доступ запрещён</p></div>',
+ read:chat('Алиса','Игорь Сергеевич, можно свериться по направлению анализа? Нужно 10 минут.','<p class="rx">Прочитано в 14:10. Ответа нет.</p>'),
+ send_a:chat('Игорь Сергеевич','Ок, посмотрю потом.','<p class="rx">19:31 · файл «Анализ стратегии.pdf» не открыт</p>'),
+ task_b:'<div class="ph0 brief"><h5>Карточка первого задания</h5>'+gaps([['Цель','взгляд со стороны на маркетинговую стратегию',1],['Вопросы','3 сильные стороны, 3 слабые, 1 идея',1],['Формат','одна страница выводов',1],['Срок','сегодня, 17:00',1],['Вопросы к','наставник Марина, встреча в 14:00',1]])+'</div>',
+ mail:'<div class="ph0"><h5>Welcome-письмо</h5><div class="bb"><small>Отдел маркетинга</small>Алиса, добро пожаловать! Все материалы отдела собраны в одном месте.</div><div class="files ok" style="margin-top:8px"><div>Актуальная стратегия<span>версия от 2 апр</span></div><div>Итоги акций за год<span>таблица</span></div><div>Брендбук<span>PDF</span></div></div><p class="fine">Одна ссылка вместо пяти папок</p></div>',
+ it_b:'<div class="ph0"><h5>IT-поддержка</h5><div class="bb"><small>Доступы готовы</small>Алиса, доступы к отчётам по продажам и CRM активны с 09:00. Короткая инструкция — во вложении.</div><p class="fine">Отчёты: доступ открыт</p></div>',
+ praise:chat('Игорь Сергеевич','Коллеги, Алиса за первый день разобрала нашу стратегию. Два её вывода берём на планёрку. Спасибо!','<p class="rx">👏 5 &nbsp; ❤️ 3</p>')};
+/* шаги карты пути: общее для обеих серий */
+const STEPS=[
+ {n:'Читает задание в чате',ex:'Получить понятную задачу',ni:'цель, формат и срок',ns:'можно переспросить',c:'Clarification',tool:'план адаптации с целью задачи, встреча 1-1',who:'руководитель'},
+ {n:'Изучает стратегию компании',ex:'Быстро найти актуальную стратегию',ni:'где лежат актуальные материалы',ns:'не стыдно не знать',c:'Compliance',tool:'база знаний, книга новичка, welcome-письмо',who:'руководитель, команда'},
+ {n:'Собирает данные по акциям',ex:'Сразу получить доступ к данным',ni:'как получить данные',ns:'простой не по её вине',c:'Compliance',tool:'чек-лист адаптации: техника и доступы к первому дню',who:'IT, аналитика'},
+ {n:'Сравнивает результаты и конкурентов',ex:'Сверить выводы с опытным коллегой',ni:'что важно отделу',ns:'право на ошибку',c:'Connection',tool:'наставничество, бадди, Job Shadowing',who:'наставник, коллеги'},
+ {n:'Готовит и сдаёт выводы',ex:'Руководитель посмотрит работу сегодня',ni:'по каким критериям оценят',ns:'разбор без осуждения',c:'Connection',tool:'встреча 1-1 с руководителем',who:'руководитель'},
+ {n:'Получает обратную связь',ex:'Узнать, пригодились ли выводы',ni:'что будет с выводами дальше',ns:'её вклад замечают',c:'Culture',tool:'welcome-встреча с командой, пульс-опрос',who:'руководитель, команда'}];
+/* сценарий. w: n рассказчик, a Алиса вслух, t мысль Алисы, остальное — CAST; ch:1 реплика в чате; art — показать артефакт; set — показатели */
+const SC={a:[
+ {time:'09:30',tod:'morning',L:'Y',p:'В сообщении нет цели и формата задания',
+  beats:[{w:'n',x:'Понедельник, 09:30. Первый рабочий день Алисы в отделе маркетинга «Ленты».'},
+   {w:'t',x:'Новая команда, новый рынок. Хочу сразу показать, что умею.',set:{m:.8}},
+   {w:'n',pass:'boss',then:'task_a',x:'Руководитель проходит мимо её стола с ноутбуком под мышкой. Знакомства не случилось: через минуту в чате появляется сообщение.'},
+   {w:'boss',ch:1,x:'Алиса, привет! Посмотри нашу маркетинговую стратегию, вечером расскажешь, что думаешь.',art:'task_a',set:{rel:.4,cl:.25}},
+   {w:'t',x:'Интересно, но что от меня хотят?',set:{m:.64}}],
+  q:'Задача пришла одной строкой. Как поступит Алиса?',
+  ch:[{t:'Написать в чат: «Что нужно на выходе и к какому часу?»',set:{m:.58,rel:.32,cl:.25},after:[{w:'boss',ch:1,x:'Давай потом, бегу на встречу. Просто посмотри свежим взглядом.'},{w:'t',x:'«Свежим взглядом» — это мнение, таблица или презентация?'}]},
+   {t:'Догнать руководителя у переговорной и спросить лично',set:{m:.55,rel:.3,cl:.2},after:[{w:'boss',x:'Алиса, я уже опаздываю. Там всё есть в общей папке, разберёшься, ты же опытная.'},{w:'t',x:'Опытная — да. Но угадывать ожидания в резюме не значилось.'}]},
+   {t:'Не отвлекать его и сразу взяться за работу',set:{m:.74,rel:.4,cl:.15},after:[{w:'t',x:'Отличная задача, это моё! Разберусь сама.'},{w:'n',x:'Алиса начинает, не зная, для чего нужен анализ и в каком виде его ждут.'}]}]},
+ {time:'10:00',tod:'day',L:'R',p:'Стратегия в разных папках, руководитель на встречах',
+  beats:[{w:'n',then:'files_a',x:'10:00. Алиса открывает общую папку отдела, чтобы найти стратегию. Папок много.'},
+   {w:'t',x:'Какая из пяти презентаций актуальна?',set:{m:.44}},
+   {w:'a',ch:1,x:'Коллеги, подскажите, пожалуйста, какая версия стратегии актуальная?'},
+   {w:'dima',ch:1,x:'Ой, я обычно беру последнюю по дате. Лучше спроси у Игоря Сергеевича, но он до обеда на встречах.',set:{rel:.32}}],
+  q:'Актуальную версию знает только руководитель. Что сделает Алиса?',
+  ch:[{t:'Дождаться руководителя со встречи',set:{m:.34,rel:.28},after:[{w:'n',x:'Проходит час.'},{w:'boss',ch:1,x:'Актуальная у меня в почте, сейчас перешлю.'},{w:'t',x:'Шестая версия. Час рабочего дня ушёл на ожидание одного файла.'}]},
+   {t:'Сравнить все пять версий самой',set:{m:.38,rel:.3},after:[{w:'n',x:'Полтора часа на чтение пяти почти одинаковых файлов. Какой из них верный, всё равно неясно.'},{w:'t',x:'Я трачу время на поиски, а не на анализ.'}]},
+   {t:'Взять самую свежую по дате и идти дальше',set:{m:.36,rel:.3,cl:.18},after:[{w:'n',x:'Алиса работает по файлу с правками. К обеду выясняется, что эти правки не утвердили.'},{w:'t',x:'Значит, всё это время я анализировала не тот документ?'}]}]},
+ {time:'11:30',tod:'day',L:'R',p:'Нет доступа к отчётам, ожидание до 3 дней',
+  beats:[{w:'n',then:'it_a',x:'11:30. Чтобы оценить стратегию, нужны цифры: продажи, охват акций, программа лояльности за год.'},
+   {w:'n',x:'Отчёты у Алисы не открываются: «Доступ запрещён». В IT у неё принимают заявку.',art:'it_a'},
+   {w:'t',x:'Без данных мне не с чем сравнивать.',set:{m:.26}}],
+  q:'Доступ дадут через три дня, а выводы нужны сегодня. Что сделает Алиса?',
+  ch:[{t:'Попросить выгрузку у аналитиков',set:{m:.2,rel:.26},after:[{w:'olya',ch:1,x:'Алиса, привет! Мы закрываем квартальный отчёт. Выгрузку смогу сделать к концу недели, не раньше.'},{w:'t',x:'К концу недели. А сдавать сегодня вечером.'}]},
+   {t:'Написать руководителю, что работа встала',set:{m:.18,rel:.22},after:[{w:'n',x:'Сообщение прочитано. Ответа нет: руководитель на совещании до двух.'},{w:'t',x:'Простой не по моей вине, а чувство такое, будто по моей.'}]},
+   {t:'Собрать данные из открытых источников',set:{m:.24,rel:.26},after:[{w:'n',x:'Отчёты для инвесторов, новости, сайты конкурентов. Внутренних цифр по-прежнему нет.'},{w:'t',x:'Анализ без данных компании — это полдела.'}]}]},
+ {time:'13:30',tod:'day',L:'R',p:'Нет наставника, не с кем обсудить выводы',
+  beats:[{w:'n',x:'13:30. Обед Алиса пропустила. На экране план и факт, акции «Магнита» и «Пятёрочки», черновик SWOT-анализа.'},
+   {w:'t',x:'Правильно ли я провожу анализ?',set:{m:.16}},
+   {w:'a',x:'Дима, можешь взглянуть на мои выводы? Буквально пять минут.'},
+   {w:'dima',x:'Извини, горю с запуском акции. Наставника тебе вроде ещё не назначили, попробуй пока сама.',set:{rel:.2}}],
+  q:'Свериться не с кем. Что сделает Алиса?',
+  ch:[{t:'Доделать самой, как понимает',set:{m:.1,rel:.2,cl:.15},after:[{w:'n',x:'Алиса анализирует всё подряд: она не знает, что важно отделу, и боится упустить главное.'},{w:'t',x:'А туда ли я вообще иду?'}]},
+   {t:'Ещё раз написать руководителю',set:{m:.12,rel:.15,cl:.15},after:[{w:'n',x:'Алиса просит десять минут, чтобы свериться по направлению.',art:'read'},{w:'t',x:'Наверное, это я чего-то не понимаю.'}]},
+   {t:'Поискать в отделе того, кто может помочь',set:{m:.14,rel:.18,cl:.15},after:[{w:'n',x:'Все заняты запуском акции. Кто отвечает за новичка, никто не знает.'},{w:'t',x:'Здесь я пока сама по себе.'}]}]},
+ {time:'19:30',tod:'evening',L:'Y',p:'Сдача вечером, руководитель откладывает проверку',
+  beats:[{w:'n',then:'send_a',x:'19:30. Рабочий день закончился полтора часа назад. Алиса сводит выводы на одну страницу: три сильные стороны, три слабые, одна идея.'},
+   {w:'a',ch:1,x:'Игорь Сергеевич, отправляю анализ стратегии. Готова рассказать, когда вам удобно.'},
+   {w:'boss',ch:1,x:'Ок, посмотрю потом.',art:'send_a',set:{rel:.18}},
+   {w:'t',x:'Я задержалась, а работу даже не открыли.',set:{m:.3}}],
+  q:'Руководитель отложил проверку. Что ответит Алиса?',
+  ch:[{t:'«Хорошо, спасибо» — и закрыть ноутбук',set:{m:.3,rel:.18},after:[{w:'t',x:'Значит, «вечером» было не про сегодня?'}]},
+   {t:'Попросить десять минут на разбор завтра',set:{m:.26,rel:.2},after:[{w:'boss',ch:1,x:'На этой неделе плотно. Давай ближе к пятнице.'},{w:'t',x:'Значит, это было не срочно?'}]},
+   {t:'Спросить, по каким критериям оценят работу',set:{m:.24,rel:.18,cl:.1},after:[{w:'boss',ch:1,x:'Да там без критериев, просто интересно твоё мнение.'},{w:'t',x:'Целый день на «просто интересно».'}]}]},
+ {time:'19:45',tod:'night',L:'Y',p:'Рабочий день заканчивается без обратной связи',
+  beats:[{w:'n',x:'19:45. В отделе погас верхний свет. У выхода Алиса оглядывается: она осталась одна.',set:{rel:.15}},
+   {w:'t',x:'Кому-нибудь пригодится моя работа?',set:{m:.34}}],
+  q:'Чем закончится первый день?',
+  ch:[{t:'Собраться и уйти домой',set:{m:.36},after:[{w:'n',x:'Первый день закончился без единого слова о результате.'}]},
+   {t:'Написать в чат: «Я закончила, всем хорошего вечера»',set:{m:.34},after:[{w:'n',x:'В ответ приходит один смайлик.'},{w:'t',x:'Мой вклад кто-нибудь заметил?'}]},
+   {t:'Записать вопросы на завтра',set:{m:.38},after:[{w:'n',x:'Список выходит длинным: цель, формат, доступы, наставник. Всё, чего не хватило сегодня.'},{w:'t',x:'Завтра спрошу. Если будет у кого.'}]}]}],
+b:[
+ {time:'09:30',tod:'morning',L:'G',f:'Карточка задания: цель, вопросы, формат, срок 17:00',
+  beats:[{w:'n',x:'Тот же понедельник, 09:30. Тот же отдел, та же Алиса. Изменилось одно: к её приходу подготовились.'},
+   {w:'boss',x:'Алиса, доброе утро! Рад, что ты с нами. У меня для тебя первая задача: небольшая, но полезная для отдела.',set:{rel:.72,m:.8}},
+   {w:'boss',x:'Нам нужен взгляд со стороны: свою стратегию мы уже не видим свежими глазами. Всё, что нужно, в карточке.',then:'task_b',set:{cl:.85}},
+   {w:'boss',x:'Сверим ожидания за десять минут?',set:{rel:.8}},
+   {w:'t',x:'Я понимаю, какой результат нужен.',set:{m:.86}}],
+  q:'Руководитель предлагает свериться. Что сделает Алиса?',
+  ch:[{t:'Спросить: «Насколько глубоко смотреть конкурентов?»',set:{m:.9,rel:.85,cl:.95},after:[{w:'boss',x:'Хороший вопрос. Двух достаточно: «Магнит» и «Пятёрочка». Глубже сегодня не надо.'},{w:'t',x:'Границы задачи понятны. Можно работать.'}]},
+   {t:'Проговорить задачу своими словами',set:{m:.9,rel:.88,cl:.96},after:[{w:'a',x:'То есть к пяти одна страница: что сильного, что слабого и одна идея?'},{w:'boss',x:'Именно так. И не бойся спорить с нами в выводах, для этого и зовём.'}]},
+   {t:'Поблагодарить и начать по карточке',set:{m:.86,rel:.82,cl:.9},after:[{w:'t',x:'Всё по делу, начинаю. Вопросы запишу ко встрече с наставником.'}]}]},
+ {time:'10:00',tod:'day',L:'G',f:'Набор материалов: стратегия, итоги акций, брендбук',
+  beats:[{w:'n',then:'mail_b',x:'10:00. В welcome-письме — ссылка на материалы отдела. В общей папке теперь порядок.'},
+   {w:'t',x:'Я нашла всё в одном месте.',set:{m:.84}}],
+  q:'Все материалы под рукой. С чего начнёт Алиса?',
+  ch:[{t:'Прочитать стратегию целиком',set:{m:.84},after:[{w:'n',x:'За 45 минут Алиса понимает цели, аудиторию, каналы и бюджет.'},{w:'t',x:'Картина складывается.'}]},
+   {t:'Начать с итогов акций',set:{m:.86},after:[{w:'n',x:'Алиса сразу видит, какие акции сработали, и читает стратегию уже с вопросами.'},{w:'t',x:'Есть с чем сравнивать.'}]},
+   {t:'Спросить у команды про незнакомые сокращения',set:{m:.85},after:[{w:'dima',ch:1,x:'Обращайся! Словарик наших сокращений лежит в том же наборе, на последней странице.'},{w:'t',x:'Не знать в первый день здесь не стыдно.'}]}]},
+ {time:'10:45',tod:'day',L:'G',f:'Доступ к отчётам готов к первому рабочему дню',
+  beats:[{w:'n',then:'it_b',x:'10:45. Алиса заходит в IT спросить про доступ к отчётам. Оказывается, всё уже готово.'},
+   {w:'t',x:'У меня есть все данные для сравнения.',set:{m:.8}}],
+  q:'Данные доступны. Что посмотрит Алиса?',
+  ch:[{t:'Охват и продажи по каналам за год',set:{m:.8},after:[{w:'n',x:'Через 45 минут таблица готова.'},{w:'t',x:'Цифры есть, можно сравнивать.'}]},
+   {t:'Сверить цифры с целями стратегии',set:{m:.84},after:[{w:'n',x:'Алиса сразу видит, где план и факт расходятся.'},{w:'t',x:'Вот здесь и стоит копать.'}]},
+   {t:'Данные программы лояльности',set:{m:.82},after:[{w:'n',x:'Отчёт показывает, какие акции возвращают покупателей в магазин.'},{w:'t',x:'Это пригодится для идеи.'}]}]},
+ {time:'14:00',tod:'day',L:'Y',f:'Встреча с наставником в 14:00 на 15 минут',
+  beats:[{w:'n',x:'11:30. Самая сложная часть: сверить план и факт, изучить акции «Магнита» и «Пятёрочки», собрать SWOT-анализ.'},
+   {w:'t',x:'Сложно. Выводов много, и я не уверена, какие из них важны отделу.',set:{m:.56}},
+   {w:'n',x:'14:00. Встреча с наставником: пятнадцать минут, как и было в карточке.'},
+   {w:'men',x:'Алиса, показывай, что получается. Подскажу, что важно для нашего отдела.'},
+   {w:'t',x:'Я могу обсудить свои выводы.',set:{m:.62}}],
+  q:'У Алисы пятнадцать минут с наставником. С чем она придёт?',
+  ch:[{t:'Показать черновик выводов целиком',set:{m:.64},after:[{w:'men',x:'Вот это убери, это мы знаем. А блок про программу лояльности углуби: он у нас болит.'},{w:'t',x:'Сложно, но есть с кем свериться.'}]},
+   {t:'Принести два спорных вывода',set:{m:.68},after:[{w:'men',x:'В первом ты права, смело пиши. По второму посмотри ещё итоги осенней акции.'},{w:'t',x:'Теперь понятно, куда копать.'}]},
+   {t:'Честно сказать: «Не уверена, что иду туда»',set:{m:.66},after:[{w:'men',x:'Для первого дня это нормально. Давай вместе выберем три главных вывода.'},{w:'t',x:'Здесь можно ошибаться вслух.'}]}]},
+ {time:'17:00',tod:'day',L:'G',f:'Личная встреча на 20 минут сразу после сдачи',
+  beats:[{w:'n',x:'17:00. Одна страница готова: три сильные стороны, три слабые, одна идея. Алиса отправляет её руководителю.',then:'send_b'},
+   {w:'boss',x:'Получил, спасибо! Садись, у нас есть двадцать минут на разбор.',set:{rel:.88}},
+   {w:'n',x:'Руководитель открывает страницу при ней и внимательно читает.'},
+   {w:'boss',x:'Сильный разбор каналов. По конкурентам я бы добавил сравнение цен, но это уже на следующую задачу.'},
+   {w:'t',x:'Я понимаю, что удалось и что улучшить.',set:{m:.82}}],
+  q:'Идёт разбор работы. О чём спросит Алиса?',
+  ch:[{t:'«Что мне улучшить в следующий раз?»',set:{m:.84,rel:.92},after:[{w:'boss',x:'Меньше текста, больше цифр. И приходи с вопросами раньше: это не слабость.'},{w:'t',x:'Разбор без осуждения. Так я быстрее расту.'}]},
+   {t:'Предложить развить свою идею',set:{m:.86,rel:.95},after:[{w:'boss',x:'Давай. Набросай на полстраницы к четвергу, покажем команде.'},{w:'t',x:'Мне доверяют следующий шаг.'}]},
+   {t:'«Что будет с моими выводами дальше?»',set:{m:.85,rel:.93},after:[{w:'boss',x:'Два вывода беру на планёрку. Со ссылкой на тебя.'},{w:'t',x:'Значит, работа была не в стол.'}]}]},
+ {time:'17:30',tod:'evening',L:'G',f:'Выводы обсуждают на планёрке, команда благодарит',
+  beats:[{w:'n',then:'praise',x:'17:30. В чате команды появляется новое сообщение.',set:{rel:.95}},
+   {w:'dima',ch:1,x:'Алиса, круто! Про программу лояльности — в точку.'},
+   {w:'t',x:'Я принесла пользу уже в первый день.',set:{m:.88}}],
+  q:'До конца рабочего дня полчаса. Что сделает Алиса?',
+  ch:[{t:'Поблагодарить команду и ответить на пульс-опрос',set:{m:.94},after:[{w:'n',x:'Опрос занимает две минуты: что помогло, чего не хватило. В 18:00 Алиса уходит домой.'},{w:'t',x:'Первый день, а я уже часть команды.'}]},
+   {t:'Договориться с наставником о теме на завтра',set:{m:.92},after:[{w:'men',x:'Завтра покажу, как у нас запускаются акции. Приходи к десяти.'},{w:'t',x:'Я знаю, что делаю завтра.'}]},
+   {t:'Позвать команду на кофе в пятницу',set:{m:.93},after:[{w:'dima',x:'Мы за! Заодно расскажешь, как устроен маркетинг на твоём прошлом месте.'},{w:'t',x:'Кажется, я здесь надолго.'}]}]}]};
+/* ===== визуальная новелла: фоны, персонажи, ход сцены ===== */
+const LW=320,LH=180,HEADY=30;
+const BG={a:['open','desk','it','open','desk','lobby'],b:['open','desk','it','lounge','office','open']};
+const ON={a:[null,null,'it','dima',null,null],b:[null,null,'it',null,'boss',null]};
+const LOC={open:'Опен-спейс отдела маркетинга',desk:'Рабочее место Алисы',it:'Окно IT-поддержки',lounge:'Кофе-поинт',office:'Кабинет руководителя',lobby:'Холл у выхода'};
+const NPCF={a:{boss:'busy',dima:'busy',it:'busy',olya:'busy',men:'smile'},b:{boss:'smile',dima:'joy',it:'smile',men:'smile',olya:'smile'}};
+const SKY={morning:['#9fd0ff','#ffe2b0','#9fb0cc'],day:['#6fb6f5','#cfe9ff','#9fb2cf'],evening:['#5e4f92','#ff9e6b','#4e4a78'],night:['#0b1230','#1c2a5e','#141c44']};
+const R=(c,x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function sh(h,f){const n=parseInt(h.slice(1),16),k=v=>Math.max(0,Math.min(255,Math.round(v*f)));return 'rgb('+k(n>>16)+','+k(n>>8&255)+','+k(n&255)+')'}
+const faceOf=m=>m>.8?'joy':m>.66?'smile':m>.5?'neutral':m>.38?'doubt':m>.2?'worried':'sad';
+
+/* --- персонаж в полный рост, вид спереди. X — центр, Y — макушка --- */
+function person(c,k,X,Y,o){const L=CAST[k],sk=L.skin,skd=sh(sk,.84),hr=L.hair,hrd=sh(hr,.7),hrl=sh(hr,1.35),cl=L.shirt,cld=sh(cl,.74),cll=sh(cl,1.22),ink='#2b2433',f=o.face||'neutral';
+ X=Math.round(X);Y=Math.round(Y+(o.bob||0));
+ /* волосы сзади */
+ if(L.hs==='long'){R(c,X-17,Y+6,34,62,hrd);R(c,X-15,Y+68,30,4,hrd)}
+ if(L.hs==='pony'){R(c,X+11,Y+5,7,10,hr);R(c,X+14,Y+14,6,28,hrd);R(c,X+15,Y+42,4,6,hrd)}
+ if(L.top==='hoodie')R(c,X-12,Y+34,24,8,cld);
+ /* корпус */
+ for(let y=38;y<172;y++){const hw=y<40?12:y<43?17:y<96?18-Math.round((y-43)*4/53):14+Math.min(3,(y-96)>>2);R(c,X-hw,Y+y,hw*2,1,cl);R(c,X+hw-3,Y+y,3,1,cld);R(c,X-hw,Y+y,1,1,cll)}
+ if(L.top==='jacket'){for(let y=38;y<78;y++){const v=Math.max(0,Math.round(7-(y-38)*7/40));if(v){R(c,X-v,Y+y,v*2,1,L.inner);R(c,X-v-1,Y+y,1,1,cld);R(c,X+v,Y+y,1,1,cld)}}
+  R(c,X-1,Y+82,2,2,cld);R(c,X-1,Y+94,2,2,cld);
+  if(L.tie){R(c,X-2,Y+38,4,3,'#e6b800');for(let y=41;y<69;y++)R(c,X-(y<66?2:1),Y+y,y<66?4:2,1,y%6<3?'#ffd200':'#f0c400')}}
+ else if(L.top==='cardigan'){R(c,X-5,Y+38,10,134,L.inner);R(c,X-6,Y+38,1,134,cld);R(c,X+5,Y+38,1,134,cld);R(c,X-4,Y+38,8,3,sk);[56,72,88].forEach(y=>R(c,X-8,Y+y,2,2,cll))}
+ else if(L.top==='hoodie'){R(c,X-4,Y+42,1,15,'#fff');R(c,X+3,Y+42,1,15,'#fff');R(c,X-11,Y+100,22,1,cld);R(c,X-11,Y+100,1,16,cld);R(c,X+10,Y+100,1,16,cld)}
+ else if(L.top==='sweater'){R(c,X-6,Y+37,12,3,cld);R(c,X-16,Y+62,32,2,cll);R(c,X-16,Y+66,32,1,cll)}
+ else if(L.top==='polo'){R(c,X-7,Y+37,5,4,cll);R(c,X+2,Y+37,5,4,cll);R(c,X-1,Y+40,2,11,cld);R(c,X,Y+43,1,1,'#fff');R(c,X,Y+47,1,1,'#fff')}
+ if(L.badge){R(c,X-4,Y+39,1,18,'#ffd200');R(c,X+3,Y+39,1,18,'#ffd200');R(c,X-5,Y+56,10,12,'#ffffff');R(c,X-5,Y+56,10,3,'#ffd200');R(c,X-3,Y+61,6,1,'#9aa0b4');R(c,X-3,Y+63,4,1,'#9aa0b4')}
+ /* руки */
+ const sw=o.arm||0;[[X-20,sw],[X+14,-sw]].forEach(([ax,a],i)=>{const e=104+a;R(c,ax,Y+41,6,e-41,cl);R(c,i?ax:ax+5,Y+45,1,e-45,cld);if(L.top==='jacket')R(c,ax,Y+e-2,6,2,L.inner);R(c,ax,Y+e,6,7,sk);R(c,ax,Y+e,6,1,skd)});
+ /* шея и лицо */
+ R(c,X-4,Y+30,8,9,sk);R(c,X-4,Y+30,8,3,skd);
+ for(let y=6;y<34;y++){const hw=y<24?12:y<27?11:y<29?10:y<31?8:y<33?6:4;R(c,X-hw,Y+y,hw*2,1,sk)}
+ R(c,X+11,Y+14,1,12,skd);R(c,X-14,Y+16,2,6,sk);R(c,X+12,Y+16,2,6,sk);R(c,X+12,Y+17,1,4,skd);
+ /* волосы спереди */
+ for(let y=0;y<10;y++){const hw=y<1?8:y<2?11:y<3?13:14;R(c,X-hw,Y+y,hw*2,1,hr)}R(c,X-9,Y+2,8,1,hrl);R(c,X-11,Y+3,3,1,hrl);
+ switch(L.hs){
+  case 'long':R(c,X-14,Y+9,28,2,hr);[[-12,11,7,3],[-5,11,6,2],[1,11,6,3],[7,11,6,2]].forEach(p=>R(c,X+p[0],Y+p[1],p[2],p[3],hr));R(c,X-15,Y+8,4,30,hr);R(c,X+11,Y+8,4,30,hr);R(c,X-17,Y+34,6,28,hr);R(c,X+11,Y+34,6,28,hr);R(c,X-16,Y+62,4,3,hr);R(c,X+12,Y+62,4,3,hr);R(c,X-13,Y+16,1,18,hrd);R(c,X+12,Y+16,1,18,hrd);R(c,X-15,Y+40,1,18,hrl);break;
+  case 'short':R(c,X-14,Y+9,5,9,hr);R(c,X+9,Y+9,5,9,hr);R(c,X-12,Y+9,16,2,hr);R(c,X+4,Y+9,8,1,hr);R(c,X-3,Y+6,1,4,hrd);break;
+  case 'pony':R(c,X-13,Y+9,26,3,hr);R(c,X-14,Y+9,3,13,hr);R(c,X+11,Y+9,3,13,hr);R(c,X+11,Y+5,4,4,'#ffd200');break;
+  case 'messy':[[-12,-2,4,3],[-6,-3,5,4],[0,-2,5,3],[6,-1,5,2]].forEach(p=>R(c,X+p[0],Y+p[1],p[2],p[3],hr));R(c,X-13,Y+9,9,4,hr);R(c,X-4,Y+9,8,3,hr);R(c,X+4,Y+9,9,5,hr);R(c,X-14,Y+9,3,8,hr);R(c,X+11,Y+9,3,8,hr);break;
+  case 'bun':R(c,X-6,Y-7,12,7,hr);R(c,X-4,Y-8,8,1,hr);R(c,X-2,Y-6,4,1,hrl);R(c,X-13,Y+9,26,2,hr);R(c,X-14,Y+9,3,15,hr);R(c,X+11,Y+9,3,15,hr);break;
+  default:R(c,X-13,Y+9,26,2,hr);R(c,X-14,Y+9,2,6,hr);R(c,X+12,Y+9,2,6,hr)}
+ /* глаза и брови */
+ const ey=Y+17,look=f==='busy'?-1:0;
+ [X-10,X+4].forEach((ex,i)=>{
+  if(o.blink||f==='joy'){if(f==='joy'&&!o.blink){R(c,ex,ey+4,1,1,ink);R(c,ex+1,ey+3,4,1,ink);R(c,ex+5,ey+4,1,1,ink)}else R(c,ex,ey+4,6,1,ink)}
+  else{R(c,ex,ey,6,1,ink);if(L.fem){R(c,i?ex+6:ex-1,ey-1,1,1,ink);R(c,i?ex+5:ex,ey-1,1,1,ink)}R(c,ex,ey+1,6,5,'#fff');R(c,ex+1+look,ey+1,4,5,L.eye);R(c,ex+1+look,ey+5,4,1,sh(L.eye,1.35));R(c,ex+2+look,ey+2,2,3,ink);R(c,ex+1+look,ey+1,2,2,'#fff');R(c,ex+4+look,ey+4,1,1,'#fff');
+   if(f==='sad'||f==='worried')R(c,ex,ey+1,6,1,skd)}
+  const [ou,inn]={joy:[14,14],smile:[14,14],neutral:[15,15],doubt:i?[13,13]:[15,15],worried:[15,13],sad:[15,13],busy:[14,16]}[f]||[15,15];
+  if(i===0){R(c,ex,Y+ou,3,1,hrd);R(c,ex+3,Y+inn,3,1,hrd)}else{R(c,ex,Y+inn,3,1,hrd);R(c,ex+3,Y+ou,3,1,hrd)}});
+ if(L.gl){const gc='#3a3340';[X-10,X+4].forEach(ex=>{R(c,ex-1,ey-1,8,1,gc);R(c,ex-1,ey+6,8,1,gc);R(c,ex-1,ey-1,1,8,gc);R(c,ex+6,ey-1,1,8,gc)});R(c,X-3,ey+1,6,1,gc)}
+ /* нос, рот, щёки */
+ R(c,X-1,Y+22,1,2,skd);
+ const mc='#a8423f',md='#6e2230',mt='#e68c8c';
+ if(o.talk){R(c,X-3,Y+26,5,3,md);R(c,X-2,Y+28,3,1,mt)}
+ else switch(f){case 'joy':R(c,X-4,Y+26,7,1,md);R(c,X-3,Y+27,5,2,md);R(c,X-2,Y+28,3,1,mt);break;
+  case 'smile':R(c,X-4,Y+26,1,1,mc);R(c,X-3,Y+27,6,1,mc);R(c,X+3,Y+26,1,1,mc);break;
+  case 'doubt':R(c,X-3,Y+27,4,1,mc);R(c,X+1,Y+26,1,1,mc);break;
+  case 'worried':R(c,X-4,Y+28,2,1,mc);R(c,X-2,Y+27,2,1,mc);R(c,X,Y+28,2,1,mc);break;
+  case 'sad':R(c,X-4,Y+28,1,1,mc);R(c,X-3,Y+27,5,1,mc);R(c,X+2,Y+28,1,1,mc);break;
+  default:R(c,X-3,Y+27,5,1,mc)}
+ if(f==='joy'||f==='smile'){R(c,X-11,Y+23,4,1,'#f2a3a0');R(c,X+7,Y+23,4,1,'#f2a3a0')}
+ if(L.headset){const hc='#2b2b33';R(c,X-14,Y+1,28,2,hc);R(c,X-16,Y+3,2,13,hc);R(c,X+14,Y+3,2,13,hc);R(c,X-17,Y+15,4,8,hc);R(c,X+13,Y+15,4,8,hc);R(c,X-15,Y+23,1,4,hc);R(c,X-14,Y+27,8,1,hc);R(c,X-7,Y+26,2,2,'#5b6170')}
+ if(f==='worried'){R(c,X+14,Y+8,2,2,'#9fd3ff');R(c,X+13,Y+10,4,4,'#9fd3ff');R(c,X+14,Y+11,1,1,'#fff')}
+ if(f==='sad'&&k==='a')R(c,X-8,Y+23,1,3,'#9fd3ff')}
+
+/* --- значок эмоции над головой --- */
+function bubble(c,X,Y,kind){X=Math.round(X);Y=Math.round(Y);R(c,X,Y,11,9,'#fff');R(c,X-1,Y+1,13,7,'#fff');R(c,X+2,Y+9,3,1,'#fff');R(c,X+1,Y+10,1,1,'#fff');
+ if(kind==='heart'){const f='#e2463f';R(c,X+2,Y+2,3,2,f);R(c,X+6,Y+2,3,2,f);R(c,X+2,Y+4,7,1,f);R(c,X+3,Y+5,5,1,f);R(c,X+4,Y+6,3,1,f);R(c,X+5,Y+7,1,1,f)}
+ else if(kind==='sweat'){const f='#3f8fe0';R(c,X+5,Y+1,1,2,f);R(c,X+4,Y+3,3,2,f);R(c,X+3,Y+5,5,2,f);R(c,X+4,Y+7,3,1,f)}
+ else if(kind==='storm'){R(c,X+2,Y+2,7,3,'#5b6170');R(c,X+3,Y+1,4,1,'#5b6170');R(c,X+5,Y+5,2,1,'#f5a400');R(c,X+4,Y+6,2,1,'#f5a400');R(c,X+5,Y+7,1,1,'#f5a400')}
+ else if(kind==='phone'){R(c,X+3,Y+1,5,8,'#2b3350');R(c,X+4,Y+2,3,5,'#8fd3ff');R(c,X+1,Y+3,1,3,'#e2463f');R(c,X+9,Y+3,1,3,'#e2463f')}
+ else if(kind==='note'){const f='#2e9e4f';R(c,X+6,Y+1,1,6,f);R(c,X+7,Y+1,3,2,f);R(c,X+4,Y+5,3,2,f)}
+ else{[2,5,8].forEach(i=>R(c,X+i,Y+4,1,2,'#5b6170'))}}
+
+/* --- фоны --- */
+function sky(c,x,y,w,h,tod,t){const s=SKY[tod];c.save();c.beginPath();c.rect(x,y,w,h);c.clip();R(c,x,y,w,h,s[0]);R(c,x,y+h*.5,w,h*.5,s[1]);R(c,x,y+h*.42,w,h*.08,sh(s[1],.96));
+ if(tod==='night'){for(let i=0;i<w;i+=13)R(c,x+i,y+((i*7)%(h*.4))+2,1,1,(Math.floor(t*2+i)%5)?'#fff':'#8fa0d0');R(c,x+w-26,y+6,7,7,'#f4efd0');R(c,x+w-24,y+5,6,6,s[0])}
+ else if(tod==='evening')R(c,x+w*.3,y+h*.55,14,7,'#ffcf7a');
+ else{for(let i=0;i<4;i++){const cx=x+((i*97+t*4)%(w+40))-20,cy=y+5+(i*7)%16;R(c,cx,cy,18,4,'rgba(255,255,255,.9)');R(c,cx+4,cy-2,9,2,'rgba(255,255,255,.9)')}}
+ for(let i=0;i<w;i+=9){const bh=10+((i*37+x*13)%(h*.45|0)),bx=x+i,by=y+h-bh;R(c,bx,by,8,bh,s[2]);if(tod!=='day'&&tod!=='morning')for(let r=0;r<bh-4;r+=4)if((i+r)%3===0)R(c,bx+2+(r%2)*3,by+3+r,1,1,'#ffd97a')}
+ c.restore()}
+function frame(c,x,y,w,h,n){R(c,x-2,y-2,w+4,2,'#fff');R(c,x-4,y+h,w+8,3,'#d6cdb9');R(c,x-2,y-2,2,h+2,'#fff');R(c,x+w,y-2,2,h+2,'#fff');for(let i=1;i<n;i++)R(c,x+Math.round(w*i/n)-1,y,2,h,'#fff')}
+function lamps(c,xs,on){xs.forEach(x=>{R(c,x,0,1,7,'#8a8a8a');R(c,x-7,7,15,4,'#3a3f52');R(c,x-6,7,13,1,'#5b6170');if(on)R(c,x-5,11,11,1,'#fff3b0')})}
+function plant(c,x,y){R(c,x,y+10,12,10,'#b9632a');R(c,x-1,y+9,14,2,'#cf7a3a');R(c,x+5,y-6,2,16,'#3f8f57');R(c,x,y-2,5,4,'#3f8f57');R(c,x+7,y-5,5,4,'#4faa69');R(c,x+2,y+3,8,4,'#4faa69');R(c,x+3,y-9,4,4,'#4faa69')}
+function walker(c,x,y,hair,shirt,t){x=Math.round(x);y+=Math.floor(t*8)%2;R(c,x+2,y,7,7,'#f0c4a0');R(c,x+2,y,7,2,hair);R(c,x,y+7,11,17,shirt);R(c,x+1,y+24,4,8,'#2b2f3a');R(c,x+6,y+24,4,8,'#2b2f3a')}
+function clock(c,x,y,r,time){const [H,M]=time.split(':').map(Number);c.fillStyle='#3a3f52';c.beginPath();c.arc(x,y,r+1.5,0,7);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x,y,r,0,7);c.fill();
+ for(let i=0;i<12;i+=3){const a=i/12*Math.PI*2;R(c,x+Math.cos(a)*(r-2)-.5,y+Math.sin(a)*(r-2)-.5,1,1,'#3a3f52')}
+ const hand=(a,l,col)=>{for(let i=0;i<l;i+=.5)R(c,x+Math.cos(a)*i-.5,y+Math.sin(a)*i-.5,1,1,col)};
+ hand((H%12+M/60)/12*Math.PI*2-Math.PI/2,r*.5,'#2b2433');hand(M/60*Math.PI*2-Math.PI/2,r*.8,'#e2463f')}
+function desks(c,xs,lit,t,heads){xs.forEach((x,i)=>{if(heads&&i%2===0){const b=Math.round(Math.sin(t*1.7+i)*1);R(c,x+44,96+b,9,9,'#f0c4a0');R(c,x+43,94+b,11,4,['#3a2a1c','#1c1614','#7a3f22'][i%3])}
+ R(c,x+18,92,24,16,'#2b3350');R(c,x+19,93,22,13,lit?(Math.floor(t*3+i)%7?'#9fc4f5':'#b7d4fa'):'#1b2240');R(c,x+28,108,4,3,'#2b3350');
+ R(c,x,110,62,3,'#d4a874');R(c,x,113,62,40,'#b48555');R(c,x,113,62,1,'#9a6f43');R(c,x+6,105,8,5,'#fff');R(c,x+48,106,5,4,'#e2463f')})}
+const BGF={
+ open(c,t,tod,ep,si){const night=tod==='night';R(c,0,0,LW,LH,'#ece5d6');R(c,0,0,LW,9,'#f6f1e6');R(c,0,9,LW,1,'#d8cfbd');
+  sky(c,14,18,292,70,tod,t);frame(c,14,18,292,70,4);lamps(c,[40,120,200,280],tod!=='day');
+  R(c,0,91,LW,1,'#d8cfbd');R(c,0,128,LW,52,'#c9a77c');
+  if(!night&&tod!=='evening'){const px=((t*15)%440)-60;walker(c,px,82,'#4a3020',ep==='a'?'#8a8fa3':'#2e9e4f',t);walker(c,380-((t*11+170)%440),84,'#1c1614','#7a54b0',t)}
+  desks(c,[4,90,176,262],!night,t,tod!=='evening');plant(c,150,100)},
+ desk(c,t,tod,ep,si){const night=tod==='night',eve=tod==='evening';R(c,0,0,LW,LH,'#e9e2d2');R(c,0,0,LW,9,'#f4efe4');R(c,0,9,LW,1,'#d8cfbd');
+  sky(c,14,18,94,70,tod,t);frame(c,14,18,94,70,2);clock(c,300,40,9,SC[ep][si].time);
+  R(c,122,20,64,44,'#8a6a4a');R(c,124,22,60,40,'#c79a5e');
+  if(ep==='a'){[[127,25,'#ffe27a'],[140,29,'#ff9fb0'],[153,24,'#9fd6ff'],[166,30,'#b8f0a0'],[129,42,'#ff9fb0'],[147,44,'#ffe27a'],[162,46,'#9fd6ff'],[172,40,'#ffe27a']].forEach(([x,y,f],i)=>{R(c,x,y+(i%2),11,10,f);R(c,x+2,y+3+(i%2),7,1,'rgba(0,0,0,.25)')})}
+  else{R(c,130,26,26,16,'#ffd200');R(c,130,26,26,4,'#1d3d95');R(c,133,33,18,1,'#1d3d95');R(c,133,36,14,1,'#1d3d95');[[162,26],[162,42],[132,46]].forEach(([x,y])=>{R(c,x,y,14,12,'#fff6c2');R(c,x+3,y+4,8,1,'#8a8f9f');R(c,x+3,y+7,6,1,'#8a8f9f')})}
+  /* монитор */
+  R(c,196,62,100,52,'#2b3350');R(c,199,65,94,44,night?'#141a36':'#f2f6ff');R(c,199,65,94,6,'#2a51b8');R(c,242,114,8,5,'#2b3350');R(c,232,118,28,2,'#2b3350');
+  if(ep==='a'&&si===1){for(let i=0;i<5;i++){const fx=203+i*18,fy=80+(i%2)*10;R(c,fx,fy,14,10,'#f5c04a');R(c,fx,fy-2,6,2,'#f5c04a');R(c,fx+11,fy-4,3,3,'#e2463f');R(c,fx+12,fy-1,1,1,'#e2463f')}}
+  else if(ep==='b'){for(let i=0;i<3;i++){const fx=208+i*26;R(c,fx,80,18,12,'#2e9e4f');R(c,fx,78,7,2,'#2e9e4f');R(c,fx+6,86,2,2,'#fff');R(c,fx+8,84,2,2,'#fff');R(c,fx+10,82,2,2,'#fff')}}
+  else{R(c,226,74,40,32,'#fff');for(let i=0;i<6;i++)R(c,230,78+i*4,i===5?18:32,1,'#9aa0b4');R(c,226,74,40,3,'#ffd200')}
+  if(Math.floor(t*2)%2)R(c,250,100,1,4,'#2b2433');
+  R(c,280,99,11,7,'#2e9e4f');if(ST.g&&ST.g.time-ST.g.ping<3&&Math.floor(t*4)%2)R(c,288,96,5,5,'#e2463f');
+  /* стол */
+  R(c,0,120,LW,4,'#d9ad78');R(c,0,124,LW,56,'#a87a4c');R(c,0,124,LW,1,'#8c6238');
+  if(ep==='a'){[[150,112,22,8],[154,110,20,8],[146,115,24,6]].forEach(([x,y,w,h],i)=>R(c,x,y,w,h,i%2?'#f4f4f4':'#fff'))}else{R(c,152,114,20,6,'#fff');R(c,152,114,20,2,'#ffd200')}
+  R(c,110,108,9,12,'#fff');R(c,119,111,3,5,'#fff');R(c,111,110,7,2,'#7a4a2a');
+  if(!night&&!eve)for(let i=0;i<3;i++){const p=(t*7+i*4)%12;R(c,112+i*2+Math.round(Math.sin(t*3+i)),106-p,1,2,'rgba(255,255,255,'+(.8-p/15)+')')}
+  R(c,176,92,3,28,'#3a3f52');R(c,168,86,18,7,'#3a3f52');R(c,172,118,11,2,'#3a3f52');if(eve||night)R(c,170,93,14,1,'#fff3b0')},
+ it(c,t,tod,ep,si){R(c,0,0,LW,LH,'#dfe6e8');R(c,0,0,LW,9,'#eef3f4');R(c,0,9,LW,1,'#c9d3d6');lamps(c,[120,220],false);
+  for(let i=0;i<3;i++){const x=8+i*24;R(c,x,22,21,112,'#2a2f3d');R(c,x+1,22,1,112,'#3d4459');for(let r=0;r<12;r++){const y=26+r*8;R(c,x+3,y,15,6,'#3a4152');const on=((r*7+i*13+Math.floor(t*6))%5)<2;R(c,x+5,y+2,1,1,on?'#5dff9a':'#1d5c3a');R(c,x+8,y+2,1,1,((r+i+Math.floor(t*4))%3)?'#ffd23f':'#5a4a1a');R(c,x+11,y+3,5,1,'#262b38')}}
+  R(c,110,28,44,56,'#fff');R(c,110,28,44,8,'#2a8c8c');for(let i=0;i<5;i++)R(c,115,42+i*7,i%2?26:34,2,'#b9c4c8');
+  R(c,236,24,48,22,'#2a8c8c');R(c,236,44,48,2,'#1f6b6b');R(c,249,28,3,14,'#fff');R(c,257,28,14,3,'#fff');R(c,262,28,4,14,'#fff');
+  const busy=ep==='a';R(c,290,30,8,8,busy?(Math.floor(t*2.5)%2?'#ff4d4d':'#8a2a2a'):'#3ddc7a');R(c,291,31,2,2,'rgba(255,255,255,.6)');
+  R(c,0,128,LW,52,'#b9c4c8');R(c,96,100,224,4,'#5aa6a6');R(c,96,104,224,50,'#2a8c8c');R(c,96,104,224,1,'#1f6b6b');R(c,180,84,26,16,'#2b3350');R(c,182,86,22,12,busy?'#ffb0a8':'#a8f0c6');R(c,190,100,6,2,'#2b3350');R(c,120,92,20,8,'#e9e2d2');R(c,124,90,12,2,'#fff')},
+ lounge(c,t,tod,ep,si){R(c,0,0,LW,LH,'#f1e4d0');R(c,0,0,LW,9,'#f8efe2');R(c,0,9,LW,1,'#dccdb4');lamps(c,[150],true);
+  sky(c,214,18,92,70,tod,t);frame(c,214,18,92,70,2);
+  R(c,8,18,100,26,'#e8e0d0');for(let i=0;i<4;i++){R(c,10+i*25,20,23,22,'#f4eee2');R(c,29+i*25,30,2,4,'#9aa0b4')}
+  R(c,0,128,LW,52,'#c9a77c');R(c,8,96,110,4,'#5b6170');R(c,8,100,110,40,'#d9cfbd');for(let i=0;i<4;i++)R(c,10+i*27,102,25,26,'#e4dccb');
+  R(c,22,70,20,26,'#3a3f52');R(c,26,74,12,6,'#8fb4f0');R(c,29,88,6,6,'#fff');R(c,40,84,2,2,'#e2463f');
+  R(c,74,88,9,8,'#ffd200');R(c,83,90,3,4,'#ffd200');for(let i=0;i<3;i++){const p=(t*7+i*4)%12;R(c,76+i*2+Math.round(Math.sin(t*3+i)),86-p,1,2,'rgba(255,255,255,'+(.85-p/15)+')')}
+  R(c,128,96,84,10,'#c0504d');R(c,124,104,92,22,'#a8423f');R(c,124,98,6,28,'#93363a');R(c,210,98,6,28,'#93363a');R(c,138,98,28,8,'#d4605c');R(c,172,98,28,8,'#d4605c');plant(c,226,98)},
+ office(c,t,tod,ep,si){R(c,0,0,LW,LH,'#e6e9f0');R(c,0,0,LW,9,'#f2f4f8');R(c,0,9,LW,1,'#cfd4de');
+  sky(c,104,18,198,70,tod,t);frame(c,104,18,198,70,3);
+  R(c,8,18,78,116,'#7a5a3a');for(let s=0;s<4;s++){const y=22+s*26;R(c,11,y+22,72,3,'#5e432a');for(let b=0;b<9;b++){const h=14+((b*5+s*3)%7);R(c,13+b*7+(b>5?2:0),y+22-h,6,h,['#1d3d95','#e2463f','#2e9e4f','#ffd200','#7a54b0','#d9d2c3'][(b+s)%6])}}
+  R(c,0,128,LW,52,'#9aa3b8');R(c,206,80,26,26,'#2b3350');R(c,150,104,160,4,'#7a5a3a');R(c,150,108,160,40,'#6a4a2e');R(c,150,108,160,1,'#4e3520');
+  R(c,262,94,24,10,'#c9ced9');R(c,264,96,20,7,ep==='b'?'#f2f6ff':'#8fa0c0');R(c,258,104,32,2,'#9aa0b4');R(c,166,100,22,4,'#fff');R(c,168,98,18,2,'#ffd200');R(c,200,98,7,6,'#fff');plant(c,300,98)},
+ lobby(c,t,tod,ep,si){R(c,0,0,LW,LH,'#2a2f45');R(c,0,0,LW,8,'#20243a');sky(c,10,20,140,62,'night',t);frame(c,10,20,140,62,3);
+  R(c,0,128,LW,52,'#1c2033');for(let i=0;i<LW;i+=32)R(c,i,128,1,52,'#262a40');
+  R(c,186,32,68,98,'#4b5266');R(c,190,38,29,92,'#8a93a8');R(c,221,38,29,92,'#7f889d');R(c,219,38,2,92,'#3a4052');R(c,206,24,28,8,'#111');R(c,212,26,5,4,'#ff6a3a');R(c,219,26,5,4,'#ff6a3a');R(c,236,74,4,8,'#c9ced9');
+  R(c,270,28,34,14,'#2e9e4f');R(c,276,34,16,2,'#fff');R(c,290,32,2,6,'#fff');R(c,292,34,1,2,'#fff');R(c,272,30,30,1,'#4fc27a');
+  const on=Math.floor(t*9)%29!==0;R(c,152,8,24,3,on?'#f4efd0':'#555');if(on){c.fillStyle='rgba(255,240,190,.08)';c.beginPath();c.moveTo(152,11);c.lineTo(176,11);c.lineTo(210,128);c.lineTo(118,128);c.fill()}}};
+
+/* --- сцена: актёры и отрисовка --- */
+function view(){const cv=ST.g.cv,cw=cv.clientWidth||LW,ch=cv.clientHeight||LH,s=Math.max(cw/LW,ch/LH),vw=Math.min(LW,cw/s);return{x0:(LW-vw)/2,vw}}
+function slotX(to){const v=view();return to==='L'?v.x0+v.vw*.25:to==='R'?v.x0+v.vw*.75:to==='offL'?v.x0-36:v.x0+v.vw+36}
+function move(a,dt){const tx=slotX(a.to);if(a.x==null)a.x=a.place||RM?tx:slotX(a.from||(a.to==='R'?'offR':'offL'));a.place=false;
+ const d=tx-a.x;if(Math.abs(d)>.5){a.x+=Math.sign(d)*Math.min(Math.abs(d),(a.sp||100)*dt);a.walk=true}else{a.x=tx;a.walk=false;if(a.done){const f=a.done;a.done=null;f()}}}
+function drawActor(a,dim){const g=ST.g,o=g.off,c=g.offc;c.clearRect(0,0,o.width,o.height);const ph=g.time*9;
+ const face=a.k==='a'?faceOf(g.m):(a.face||NPCF[g.ep][a.k]||'neutral');
+ person(c,a.k,32,10,{face,bob:a.walk?-Math.round(Math.abs(Math.sin(ph))*2):Math.floor((g.time+(a.k==='a'?0:.8))/1.7)%2,arm:a.walk?Math.round(Math.sin(ph)*2):0,
+  blink:((g.time+a.k.length*1.3)%3.8)<.14,talk:!!g.typing&&g.talk===a.k&&Math.floor(g.time*10)%2===0});
+ if(dim){c.globalCompositeOperation='source-atop';c.fillStyle='rgba(18,22,52,.4)';c.fillRect(0,0,o.width,o.height);c.globalCompositeOperation='source-over'}
+ g.ctx.drawImage(o,Math.round(a.x)-32+(a.k==='a'&&g.buzz&&(g.time%1.2)<.45?(Math.floor(g.time*30)%2?1:-1):0),HEADY-10)}
+function draw(){const g=ST.g,c=g.ctx,s=SC[g.ep][g.si],t=g.time;
+ BGF[g.bg](c,t,s.tod,g.ep,g.si);
+ if(s.tod==='evening')R(c,0,0,LW,LH,'rgba(255,140,70,.1)');
+ const talking=g.phase==='beats'||g.phase==='choice',dimOf=k=>talking&&g.spk&&g.spk!==k;
+ if(g.pass)drawActor(g.pass,false);
+ if(g.Rt)drawActor(g.Rt,dimOf(g.Rt.k));
+ drawActor(g.A,dimOf('a'));
+ if(g.emo&&t<g.emo.until){const up=Math.min(1,(g.emo.until-t)*3);c.globalAlpha=up;bubble(c,g.A.x+13,HEADY-16-Math.round((1-Math.min(1,(t-g.emo.from)*5))*4),g.emo.kind);c.globalAlpha=1}
+ if(s.tod==='night'||g.bg==='lobby'){const gr=c.createRadialGradient(g.A.x,80,20,g.A.x,80,150);gr.addColorStop(0,'rgba(4,6,20,0)');gr.addColorStop(1,'rgba(4,6,20,.62)');c.fillStyle=gr;c.fillRect(0,0,LW,LH)}
+ if(g.bg==='desk'&&s.tod==='evening'){const gr=c.createRadialGradient(176,96,4,176,96,70);gr.addColorStop(0,'rgba(255,214,140,.28)');gr.addColorStop(1,'rgba(255,214,140,0)');c.fillStyle=gr;c.fillRect(0,0,LW,LH)}}
+function update(dt){const g=ST.g;g.time+=dt;move(g.A,dt);if(g.Rt)move(g.Rt,dt);if(g.pass)move(g.pass,dt);
+ if(g.phase==='intro'&&g.time>=g.introT&&!g.A.walk&&g.A.x!=null)begin()}
+function loop(ts){const g=ST.g;if(!g)return;const dt=Math.min(.05,(ts-(g.last||ts))/1000);g.last=ts;update(dt);draw();g.raf=requestAnimationFrame(loop)}
+function portrait(cv,k,face){cv.width=48;cv.height=48;const c=cv.getContext('2d');R(c,0,0,48,48,'#ffe9a8');person(c,k,24,7,{face})}
+
+/* интерактивные моменты: «Ваш ход» */
+const bbl=(who,time,text,me,extra)=>'<div class="bb'+(me?' me':'')+'"><small>'+who+' · '+time+'</small>'+text+(extra||'')+'</div>';
+const ACT={
+ task_a:{ntf:{app:'Рабочий чат',from:'Игорь Сергеевич',text:'Алиса, привет! Посмотри нашу маркетинговую…'},kind:'phone',title:'Рабочий чат',
+  hint:'У Алисы вибрирует телефон: пришло первое задание. Откройте сообщение.',hint2:'Прочитайте задание глазами Алисы: что в нём есть, а чего нет?',
+  head:bbl('Игорь Сергеевич','09:31','Алиса, привет! Посмотри нашу маркетинговую стратегию, вечером расскажешь, что думаешь.'),
+  ask:'Что Алиса знает о задаче? Нажмите на каждый пункт.',items:[['Цель','не названа',0],['Формат результата','не назван',0],['Срок','«вечером» — это во сколько?',0],['К кому с вопросами','не сказано',0]],
+  prog:'Проверено',fin:'<p class="warn">Из четырёх пунктов не известен ни один.</p>',done:'Понятно'},
+ files_a:{kind:'screen',title:'Общая папка отдела',hint:'Найдите актуальную стратегию: откройте файлы в общей папке.',
+  ask:'Какая версия актуальная? Откройте хотя бы три файла.',items:[['Стратегия_финал.pptx','12 фев · судя по дате, устарела',0],['Стратегия_финал2.pptx','3 мар · ещё один «финал»',0],['Стратегия_новая.pptx','19 мар · автор не указан',0],['Копия Стратегия_финал.pptx','19 мар · копия первой версии',0],['Стратегия_правки ИС.pptx','2 апр · правки не утверждены',0]],
+  need:3,fin:'<p class="warn">Пять версий. Какая актуальная — нигде не написано.</p>',done:'Хватит искать',art:'files'},
+ it_a:{kind:'screen',title:'Отчёты отдела',hint:'Алисе нужны цифры по продажам и акциям. Откройте отчёт.',
+  head:'<div class="doc"><b>Продажи и акции за год</b><span>Excel · 2,4 МБ · общий диск</span></div>',
+  steps:[{b:'Открыть отчёт',r:'<p class="warn">Доступ запрещён. Обратитесь в IT-поддержку.</p>'},{b:'Отправить заявку в IT',r:bbl('IT-поддержка','11:34','Заявка на доступ принята. Срок исполнения — до 3 рабочих дней.','','<span class="att">автоответ</span>')}],done:'Дальше'},
+ send_a:{kind:'phone',title:'Рабочий чат',hint:'Выводы готовы. Отправьте их руководителю.',
+  head:bbl('Алиса','19:30','Игорь Сергеевич, отправляю анализ стратегии. Готова рассказать, когда вам удобно.',1,'<span class="att">📎 Анализ стратегии.pdf</span>'),
+  steps:[{b:'Отправить',r:'<p class="rx">✓✓ Доставлено 19:30 · прочитано 19:31</p>'+bbl('Игорь Сергеевич','19:31','Ок, посмотрю потом.')+'<p class="warn">Файл «Анализ стратегии.pdf» так и не открыт</p>'}],done:'Дальше'},
+ task_b:{kind:'card',title:'Карточка первого задания',hint:'Руководитель протягивает Алисе карточку задания. Прочитайте её.',
+  ask:'Нажмите на каждый пункт карточки.',items:[['Цель','взгляд со стороны на маркетинговую стратегию',1],['Вопросы','3 сильные стороны, 3 слабые, 1 идея',1],['Формат','одна страница выводов',1],['Срок','сегодня, 17:00',1],['К кому с вопросами','наставник Марина, встреча в 14:00',1]],
+  prog:'Прочитано',fin:'<p class="fine">Всё понятно: что сделать, в каком виде и к какому сроку.</p>',done:'Понятно',art:'task_b'},
+ mail_b:{ntf:{app:'Почта',from:'Отдел маркетинга',text:'Алиса, добро пожаловать! Все материалы…'},kind:'screen',title:'Почта · welcome-письмо',hint:'Алисе пришло письмо от отдела. Откройте его.',hint2:'Письмо открыто. Перейдите по ссылке на материалы отдела.',
+  head:bbl('Отдел маркетинга','09:00','Алиса, добро пожаловать! Все материалы отдела собраны в одном месте.'),
+  steps:[{b:'Открыть «Материалы отдела»',r:'<div class="files ok"><div>Актуальная стратегия<span>версия от 2 апр</span></div><div>Итоги акций за год<span>таблица</span></div><div>Брендбук<span>PDF</span></div></div><p class="fine">Одна ссылка вместо пяти папок</p>'}],done:'Дальше',art:'mail'},
+ it_b:{kind:'screen',title:'Отчёты отдела',hint:'Откройте отчёт по продажам и акциям.',
+  head:'<div class="doc"><b>Продажи и акции за год</b><span>Excel · 2,4 МБ · общий диск</span></div>',
+  steps:[{b:'Открыть отчёт',r:'<div class="chart">'+[42,55,48,70,62,80,74,58,66,85,78,92].map(h=>'<i style="height:'+h+'%"></i>').join('')+'</div><p class="fine">Доступ открыт с 09:00 — заявку сделали заранее</p>'}],done:'Дальше',art:'it_b'},
+ send_b:{kind:'phone',title:'Рабочий чат',hint:'Одна страница готова. Отправьте её руководителю.',
+  head:bbl('Алиса','17:00','Игорь Сергеевич, анализ готов: одна страница, как в карточке.',1,'<span class="att">📎 Анализ стратегии.pdf</span>'),
+  steps:[{b:'Отправить',r:'<p class="rx">✓✓ Доставлено 17:00 · прочитано 17:00</p>'+bbl('Игорь Сергеевич','17:01','Получил, спасибо! Заходи, у нас есть двадцать минут на разбор.')+'<p class="fine">Руководитель открыл файл сразу</p>'}],done:'Дальше'},
+ praise:{ntf:{app:'Чат отдела маркетинга',from:'Игорь Сергеевич',text:'Коллеги, Алиса за первый день…'},kind:'phone',title:'Чат отдела маркетинга',hint:'В чате команды новое сообщение. Откройте его.',hint2:'Руководитель благодарит Алису при всей команде. Ответьте коллегам.',
+  head:bbl('Игорь Сергеевич','17:30','Коллеги, Алиса за первый день разобрала нашу стратегию. Два её вывода берём на планёрку. Спасибо!','','<span class="att">👏 5 &nbsp; ❤️ 3</span>'),
+  steps:[{b:'Ответить «Спасибо, команда!»',r:bbl('Алиса','17:31','Спасибо, команда! Рада, что пригодилось.',1)}],done:'Дальше',art:'praise'}};
+function startAct(key){const g=ST.g,A=ACT[key];g.phase='act';g.act=key;g.actN=0;g.actS=0;g.spk=null;g.talk=null;
+ $('#art').classList.add('hidden');$('#dlg').className='dlg q';const pl=$('#plate');pl.style.background='';pl.textContent='Ваш ход';$('#body').innerHTML='<p class="tx">'+A.hint+'</p>';
+ if(A.ntf){g.buzz=true;g.emo={kind:'phone',from:g.time,until:g.time+999};const n=document.createElement('button');n.className='ntf';n.id='ntf';
+  n.innerHTML='<i aria-hidden="true"></i><b>'+A.ntf.app+'</b><span><strong>'+A.ntf.from+':</strong> '+A.ntf.text+'</span><em>Нажмите, чтобы открыть ▸</em>';n.addEventListener('click',openDev);$('.stage').appendChild(n);n.focus({preventScroll:true})}
+ else openDev()}
+function openDev(){const g=ST.g;if(!g||g.phase!=='act'||$('#dev'))return;const A=ACT[g.act],n=$('#ntf');if(n){n.remove();if(A.hint2)$('#body').innerHTML='<p class="tx">'+A.hint2+'</p>'}g.buzz=false;g.emo=null;
+ const d=document.createElement('div');d.className='dev '+A.kind;d.id='dev';d.setAttribute('role','dialog');d.setAttribute('aria-label',A.title);
+ d.innerHTML='<div class="dv-h"><span>'+A.title+'</span><span>'+SC[g.ep][g.si].time+'</span></div>'+(A.head||'')+(A.ask?'<p class="dv-ask">'+A.ask+'</p>':'')+
+  (A.items?'<div class="dv-items">'+A.items.map((it,i)=>'<button data-i="'+i+'"><b>'+it[0]+'</b><span>нажмите</span></button>').join('')+'</div>':'')+
+  '<div id="dvs"></div><div class="dv-f"><small id="dvp"></small><button class="go" id="dvgo">'+(A.done||'Дальше')+' ▸</button></div>';
+ $('.stage').appendChild(d);
+ d.querySelectorAll('.dv-items button').forEach(b=>b.addEventListener('click',()=>reveal(+b.dataset.i)));$('#dvgo').addEventListener('click',finishAct);
+ nextStep();actUI();const f=d.querySelector('.dv-items button,.dv-step');if(f)f.focus({preventScroll:true})}
+function reveal(i){const g=ST.g,A=ACT[g.act],b=$('#dev .dv-items button[data-i="'+i+'"]');if(!b||b.classList.contains('on'))return;const it=A.items[i];
+ b.classList.add('on',it[2]?'ok':'no');b.querySelector('span').textContent=it[1];g.actN++;
+ if(!it[2]&&g.ep==='a'){const prev={m:g.m,rel:g.rel,cl:g.cl};g.m=Math.max(.05,g.m-.015);hud(prev)}actUI();const nx=$('#dev .dv-items button:not(.on)');(nx||$('#dev .dv-step')||$('#dvgo')).focus({preventScroll:true})}
+function nextStep(){const g=ST.g,A=ACT[g.act],box=$('#dvs');if(!A.steps||g.actS>=A.steps.length)return;const st=A.steps[g.actS],b=document.createElement('button');b.className='dv-step';b.textContent=st.b;
+ b.addEventListener('click',()=>{b.remove();const r=document.createElement('div');r.className='rv';r.innerHTML=st.r;box.appendChild(r);g.actS++;nextStep();actUI();const f=$('#dev .dv-step')||$('#dvgo');if(f)f.focus({preventScroll:true})});box.appendChild(b)}
+function actUI(){const g=ST.g,A=ACT[g.act],ni=A.items?A.items.length:0,need=A.need||ni,ns=A.steps?A.steps.length:0,ok=g.actN>=need&&g.actS>=ns;
+ $('#dvgo').disabled=!ok;$('#dvp').textContent=ni?(A.prog||'Открыто')+': '+g.actN+' из '+ni:(ok?'':'Нажмите на синюю кнопку');
+ if(ok&&A.fin&&!$('#dvfin')){const p=document.createElement('div');p.id='dvfin';p.className='rv';p.innerHTML=A.fin;$('#dvs').appendChild(p)}
+ if(ok&&!ni)$('#dvgo').focus({preventScroll:true})}
+function finishAct(){const g=ST.g;if(!g||g.phase!=='act'||!$('#dev')||$('#dvgo').disabled)return;const A=ACT[g.act];
+ g.acts[g.act]=1;$('#dev').remove();if(A.art){const a=$('#art');a.innerHTML=ART[A.art];a.classList.remove('hidden')}
+ g.phase='beats';advance()}
+function actKey(e){const g=ST.g;if($('#ntf')){openDev();return}const go=$('#dvgo');if(go&&!go.disabled)finishAct()}
+/* карта пути (EJM) внутри игры */
+const MAPSRC='karta-puti.html';
+const MX=i=>(198+i*1682/6)/19.2;
+function openMap(){const g=ST.g;if(!g)return;let o=$('#mapov');
+ if(!o){o=document.createElement('div');o.className='mapov';o.id='mapov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Карта пути Алисы');
+  o.innerHTML='<div class="mp-h"><b>Карта пути Алисы · EJM</b><span class="mp-c" id="mpc"></span><button class="hb" id="mpx">Вернуться в игру ✕</button></div>'+
+   '<div class="mp-box"><iframe src="'+MAPSRC+'" title="Карта пути Алисы: as is и to be" tabindex="-1"></iframe><div class="mp-col" id="mpcol"></div><div class="mp-row" id="mprow"><span id="mptag"></span></div></div>'+
+   '<p class="mp-n" id="mpn"></p>';
+  $('.stage').appendChild(o);$('#mpx').addEventListener('click',closeMap)}
+ const i=g.si,a=g.ep==='a',s=SC[g.ep][i];
+ Object.assign($('#mpcol').style,{left:MX(i)+'%',width:(1682/6/19.2)+'%'});
+ Object.assign($('#mprow').style,{left:MX(i)+'%',width:(1682/6/19.2)+'%',top:(a?414:792)/10.8+'%',height:226/10.8+'%'});
+ $('#mprow').className='mp-row '+(a?'a':'b');
+ $('#mptag').textContent='Алиса сейчас здесь · '+s.time;
+ $('#mpc').innerHTML='<span class="tg '+g.ep+'">'+EP[g.ep].sub+'</span> шаг '+(i+1)+' из 6 · '+STEPS[i].n;
+ $('#mpn').textContent='Подсвечен шаг '+(i+1)+' «'+STEPS[i].n+'» в строке '+(a?'«as is — как сейчас»':'«to be — как будет»')+'. Закрыть: Esc, пробел или кнопка вверху.';
+ o.classList.remove('off');g.mapOpen=true;mapScale();$('#mpx').focus({preventScroll:true})}
+function mapScale(){document.querySelectorAll('.mp-box').forEach(b=>{const f=b.querySelector('iframe');if(f)f.style.transform='scale('+b.clientWidth/1920+')'})}
+addEventListener('resize',mapScale);
+function closeMap(){const g=ST.g,o=$('#mapov');if(o)o.classList.add('off');if(g)g.mapOpen=false;if(document.activeElement)document.activeElement.blur();const f=$('#nx')||$('#dvgo');if(f)f.focus({preventScroll:true})}
+/* ===== состояние и ход игры ===== */
+const ST={view:'menu',res:{a:null,b:null},g:null};
+try{const s=JSON.parse(localStorage.getItem('alisa-pixel')||'null');if(s)ST.res=s}catch(e){}
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function setView(v){ST.view=v;document.querySelectorAll('header nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));render();scrollTo({top:0})}
+document.querySelectorAll('header [data-v]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.v)));
+const meter=(k,ic,nm)=>'<div class="mt" id="m-'+k+'"><div class="l"><span><em>'+ic+'</em>'+nm+'</span><b></b></div><div class="bar"><i></i></div><span class="d"></span></div>';
+function startEp(ep){const s=EP[ep].start;
+ $('#stage').innerHTML='<div class="stage" role="application" aria-label="Игра: '+EP[ep].name+'"><canvas id="cv" width="'+LW+'" height="'+LH+'" aria-hidden="true"></canvas>'+
+  '<div class="top"><div class="tl"><button class="hb" id="exit">☰ Меню</button><button class="hb" id="mapb">Карта пути</button><span class="hb epc '+ep+'">'+EP[ep].tag+' · '+EP[ep].name+'</span><div class="steps" id="steps"></div></div>'+
+  '<div class="tr"><div class="meters">'+meter('m','♥','Алиса чувствует')+meter('rel','★','Руководитель')+meter('cl','◎','Задача')+'</div><span class="hb clock" id="clock"></span></div></div>'+
+  '<div class="loc" id="loc"></div><div class="art" id="art"></div><div class="choices hidden" id="choices"></div>'+
+  '<div class="dlg hidden" id="dlg"><div class="plate" id="plate"></div><div id="body"></div></div><div class="fade" id="fade"></div></div>';
+ const cv=$('#cv'),off=document.createElement('canvas');off.width=64;off.height=190;
+ const g=ST.g={ep,si:0,bi:0,q:[],phase:'intro',picked:false,m:s.m,rel:s.rel,cl:s.cl,hist:{m:[],rel:[],cl:[],picks:[]},typing:null,cv,ctx:cv.getContext('2d'),off,offc:off.getContext('2d'),time:0,ping:-9,A:null,Rt:null,pass:null,emo:null,spk:null,talk:null,acts:{},buzz:false};
+ g.ctx.imageSmoothingEnabled=false;document.body.style.overflow='hidden';if(document.activeElement)document.activeElement.blur();
+ $('#exit').addEventListener('click',quit);$('#mapb').addEventListener('click',openMap);
+ $('.stage').addEventListener('click',e=>{if(e.target.closest('button,.note,.top,.dev,.mapov'))return;tap()});
+ enterScene(0);g.raf=requestAnimationFrame(loop)}
+function quit(){const g=ST.g;if(g){clearInterval(g.typing);cancelAnimationFrame(g.raf)}ST.g=null;$('#stage').innerHTML='';document.body.style.overflow='';render()}
+function hud(prev){const g=ST.g,f=feel(g.m),r=relW(g.rel),c=clW(g.cl);
+ [['m',g.m,f,'Настроение'],['rel',g.rel,r,'Отношение'],['cl',g.cl,c,'Ясность']].forEach(([k,v,w,nm])=>{const el=$('#m-'+k);el.querySelector('b').textContent=w[0];const i=el.querySelector('.bar i');i.style.width=Math.round(v*100)+'%';i.style.background=C[w[1]];
+  if(prev&&Math.abs(v-prev[k])>.03){const d=el.querySelector('.d');d.textContent=nm+(v>prev[k]?' ↑':' ↓');d.style.background=v>prev[k]?C.G:C.R;d.classList.remove('on');void d.offsetWidth;d.classList.add('on')}})}
+function tcard(i){const g=ST.g,o=$('.tcard');if(o)o.remove();const d=document.createElement('div');d.className='tcard';d.innerHTML='<small>'+EP[g.ep].tag+' · '+EP[g.ep].name+'</small><b>'+SC[g.ep][i].time+'</b><span>Сцена '+(i+1)+' из 6 · '+STEPS[i].n+'</span>';$('.stage').appendChild(d);setTimeout(()=>d.remove(),2000)}
+function enterScene(i){const g=ST.g,s=SC[g.ep][i];g.si=i;g.bi=0;g.q=s.beats;g.phase='intro';g.picked=false;g.spk=null;g.talk=null;g.pass=null;g.emo=null;g.bg=BG[g.ep][i];
+ g.A={k:'a',x:null,from:'offL',to:'L',sp:85};const on=ON[g.ep][i];g.Rt=on?{k:on,x:null,to:'R',place:true}:null;
+ g.introT=g.time+(RM?.2:1.7);
+ $('#clock').textContent=s.time;const a=$('#art');a.innerHTML='';a.classList.add('hidden');['#dlg','#choices'].forEach(q=>$(q).classList.add('hidden'));
+ const l=$('#loc');l.textContent=LOC[g.bg];l.style.animation='none';void l.offsetWidth;l.style.animation='';
+ $('#steps').innerHTML=STEPS.map((x,k)=>'<i class="'+(k===i?'cur':'')+'" style="'+(k<i?'background:'+C[SC[g.ep][k].L]:'')+'"></i>').join('')+'<span>Шаг '+(i+1)+' из 6</span>';
+ tcard(i);hud();layout()}
+function layout(){if(!ST.g)return;const h=$('.top').offsetHeight;$('#loc').style.top=(h-8)+'px';$('#art').style.top=(h+34)+'px'}
+addEventListener('resize',layout);
+function begin(){const g=ST.g;if(g.phase!=='intro')return;const o=$('.tcard');if(o)o.remove();g.phase='beats';$('#dlg').classList.remove('hidden');showBeat()}
+function tap(){const g=ST.g;if(!g)return;if(g.phase==='intro'){g.A.x=slotX('L');g.introT=0;begin()}else if(g.phase==='beats')advance()}
+function bring(k){const g=ST.g;if(g.Rt&&g.Rt.k===k&&g.Rt.to==='R')return;
+ if(g.Rt){g.Rt.to='offR';g.Rt.done=()=>{g.Rt={k,x:null,to:'R'}}}else g.Rt={k,x:null,to:'R'}}
+function showBeat(){const g=ST.g,b=g.q[g.bi],prev={m:g.m,rel:g.rel,cl:g.cl};
+ if(b.set)Object.assign(g,b.set);
+ if(Math.abs(g.m-prev.m)>.03)g.emo={kind:g.m<prev.m?(g.m<.3?'storm':'sweat'):(g.m>.7?'heart':'note'),from:g.time,until:g.time+2};
+ if(b.pass)g.pass={k:b.pass,x:null,from:'offR',to:'offL',sp:70,face:'busy',done:()=>{g.pass=null}};
+ const art=b.art?ART[b.art]:(b.ch?chat(b.w==='a'?'Алиса':CAST[b.w].name,b.x,'',b.w==='a'):null);
+ if(art){const a=$('#art');a.innerHTML=art;a.classList.remove('hidden');a.style.animation='none';void a.offsetWidth;a.style.animation='';if(b.ch)g.ping=g.time}
+ hud(prev);
+ const pl=$('#plate');let kind='s';pl.style.background='';
+ if(b.w==='n'){kind='n';g.spk=null;pl.textContent=''}
+ else if(b.w==='t'){kind='t';g.spk='a';pl.textContent='Мысли Алисы'}
+ else{const c=CAST[b.w];g.spk=b.w;pl.innerHTML=c.name+(c.role||b.ch?'<small>'+[c.role,b.ch?'в чате':''].filter(Boolean).join(' · ')+'</small>':'');pl.style.background=c.plate||c.shirt;if(b.w!=='a'&&!b.ch)bring(b.w)}
+ g.talk=kind==='s'&&!b.ch?g.spk:null;
+ $('#dlg').className='dlg '+kind;
+ $('#body').innerHTML='<p class="tx" id="tx" aria-live="polite"></p><span class="more" aria-hidden="true">▼</span>';
+ const full=b.x,tx=$('#tx');clearInterval(g.typing);g.typing=null;g.full=full;
+ if(RM){tx.textContent=full}else{let n=0;g.typing=setInterval(()=>{n+=2;tx.textContent=full.slice(0,n);if(n>=full.length){clearInterval(g.typing);g.typing=null}},24)}}
+function advance(){const g=ST.g;if(!g||g.phase!=='beats')return;
+ if(g.typing){clearInterval(g.typing);g.typing=null;$('#tx').textContent=g.full;return}
+ const b=g.q[g.bi];if(b.then&&!g.acts[b.then]){startAct(b.then);return}
+ if(g.bi<g.q.length-1){g.bi++;showBeat()}else if(!g.picked)showChoice();else showNote()}
+function showChoice(){const g=ST.g,s=SC[g.ep][g.si];g.phase='choice';g.spk='a';g.talk=null;
+ $('#dlg').className='dlg q';const pl=$('#plate');pl.style.background='';pl.textContent='Выбор за Алису';$('#body').innerHTML='<p class="tx">'+s.q+'</p>';$('#art').classList.add('hidden');
+ const ch=$('#choices');ch.innerHTML=s.ch.map((c,k)=>'<button data-k="'+k+'"><kbd>'+(k+1)+'</kbd><span>'+c.t+'</span></button>').join('');ch.classList.remove('hidden');
+ ch.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.k)))}
+function pick(k){const g=ST.g,c=SC[g.ep][g.si].ch[k];if(g.phase!=='choice')return;g.picked=true;g.phase='beats';g.hist.picks.push(k);$('#choices').classList.add('hidden');
+ g.q=c.after.map((b,i)=>i===0?Object.assign({},b,{set:Object.assign({},c.set,b.set||{})}):b);g.bi=0;showBeat()}
+function showNote(){const g=ST.g,s=SC[g.ep][g.si],st=STEPS[g.si];g.phase='note';g.spk=null;g.talk=null;
+ const d=document.createElement('div');d.className='note';d.id='note';
+ d.innerHTML='<div class="card" role="dialog" aria-label="Заметка наблюдателя"><small>Заметка наблюдателя · карта пути · шаг '+(g.si+1)+' из 6</small><h3>'+st.n+'</h3><span class="pill '+s.L+'">'+LN[s.L]+' · '+s.time+'</span>'+
+  '<dl><dt>Ожидание Алисы</dt><dd>'+st.ex+'</dd><dt>Информированность</dt><dd>ей важно знать: '+st.ni+'</dd><dt>Безопасность</dt><dd>ей важно чувствовать: '+st.ns+'</dd><dt>С кем взаимодействует</dt><dd>'+st.who+'</dd></dl>'+
+  (g.ep==='a'?'<div class="key '+s.L+'"><b style="color:'+(s.L==='Y'?'#a86f00':C[s.L])+'">ЧТО ПОШЛО НЕ ТАК</b>'+s.p+'</div>':'<div class="key G"><b style="color:'+C.G+'">ЧТО ИЗМЕНИЛИ</b>'+s.f+'</div><p class="tool">Модель 4C: <b>'+st.c+'</b> · инструмент адаптации: '+st.tool+'</p>')+
+  '<div class="acts"><button class="ghost" id="nmap">Посмотреть шаг на карте пути</button><button class="go" id="nx">'+(g.si<5?'Следующая сцена ▸':'Завершить серию ▸')+'</button></div></div>';
+ $('.stage').appendChild(d);$('#nx').focus({preventScroll:true});$('#nx').addEventListener('click',nextScene);$('#nmap').addEventListener('click',openMap)}
+function nextScene(){const g=ST.g;if(!g||g.phase!=='note')return;g.phase='out';g.hist.m.push(g.m);g.hist.rel.push(g.rel);g.hist.cl.push(g.cl);const n=$('#note');if(n)n.remove();
+ $('#dlg').classList.add('hidden');$('#art').classList.add('hidden');g.A.to='offR';g.A.sp=110;$('#fade').classList.add('on');
+ setTimeout(()=>{if(ST.g!==g)return;
+  if(g.si<5){enterScene(g.si+1);$('#fade').classList.remove('on')}
+  else{ST.res[g.ep]=g.hist;try{localStorage.setItem('alisa-pixel',JSON.stringify(ST.res))}catch(e){}cancelAnimationFrame(g.raf);ST.g=null;$('#stage').innerHTML='';document.body.style.overflow='';setView('menu')}},RM?50:650)}
+addEventListener('keydown',e=>{const g=ST.g;if(!g)return;
+ if(g.mapOpen){if(e.key==='Escape'||e.key===' '||e.key==='Enter'||e.code==='KeyM'){e.preventDefault();closeMap()}return}
+ if(e.code==='KeyM'){openMap();return}
+ if(e.key==='Escape'){quit();return}
+ const go=e.key===' '||e.key==='Enter',btn=e.target.closest&&e.target.closest('.stage button');
+ if(go&&btn&&btn.offsetParent)return;
+ if(go)e.preventDefault();
+ if(g.phase==='choice'){const k=+e.key-1;if(k>=0&&k<SC[g.ep][g.si].ch.length){e.preventDefault();pick(k)}return}
+ if(g.phase==='act'){const k=+e.key-1;if(k>=0&&$('#dev')&&ACT[g.act].items&&k<ACT[g.act].items.length)reveal(k);else if(go||e.code==='ArrowRight')actKey();return}
+ if(go||e.code==='ArrowRight'){e.preventDefault();if(g.phase==='note')nextScene();else tap()}});
+/* экраны */
+function render(){const v=$('#view');
+ if(ST.view==='menu'){const done=k=>ST.res[k]?'<em>✓ пройдена</em>':'';
+  v.innerHTML='<div class="intro"><aside class="card persona"><div class="av"><canvas id="mface" aria-label="Алиса"></canvas></div><div class="nm">'+P.name+'</div><div class="rl">'+P.role+'</div><div class="quote">'+P.quote+'</div><dl>'+P.exp.map(e=>'<div><dt>'+e[0]+'</dt><dd>'+e[1]+'</dd></div>').join('')+'</dl></aside>'+
+   '<section class="card start"><h2>Проживите первый рабочий день вместе с Алисой</h2><p class="lead">Алиса выходит в отдел маркетинга «Ленты» и получает первое задание: за день разобрать маркетинговую стратегию компании. Смотрите её день как интерактивную историю: сцены в офисе, реплики руководителя и коллег, мысли Алисы. В ключевые моменты выбор за вами — как она поступит.</p>'+
+   '<div class="watch"><div><b>Что чувствует Алиса</b>Её лицо, мысли и шкала настроения меняются от реплики к реплике.</div><div><b>Как относится руководитель</b>Его реплики, тон и готовность уделить время.</div><div><b>Как ставится задача</b>Строчка в чате или карточка с целью, форматом и сроком.</div></div>'+
+   '<div class="eps">'+['a','b'].map(k=>'<button class="ep '+k+'" data-ep="'+k+'"><small>'+EP[k].tag.toUpperCase()+' · '+EP[k].sub+'</small><b>'+EP[k].name+'</b><span>'+EP[k].desc+'</span>'+done(k)+'<span class="playb">'+(ST.res[k]?'Пройти ещё раз':'Начать серию')+' ▸</span></button>').join('')+'</div>'+
+   '<p class="how">В каждой серии шесть сцен по шагам карты пути. Щелчок или пробел листают реплики, ответы выбираются мышью или клавишами 1–3. В отмеченные «Ваш ход» моменты вы сами открываете сообщения Алисы, проверяете задание, ищете файлы и отправляете работу. Карту пути можно открыть в любой момент кнопкой «Карта пути» или клавишей M — на ней подсвечен шаг, где сейчас Алиса. После каждой сцены — заметка по карте пути.</p></section></div>';
+  portrait($('#mface'),'a','smile');v.querySelectorAll('[data-ep]').forEach(b=>b.addEventListener('click',()=>startEp(b.dataset.ep)));return}
+ if(ST.view==='map'){v.innerHTML='<div class="mp-box static"><iframe src="'+MAPSRC+'" title="Карта пути Алисы: as is и to be"></iframe></div>';mapScale()}}
+render();
+</script>
+</body></html>
