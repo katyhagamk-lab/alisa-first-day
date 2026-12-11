@@ -192,6 +192,9 @@ table.cmp{width:100%;border-collapse:collapse;margin-top:46px;font-size:24px;lin
 .tc .tx{font-size:28px;line-height:1.38;margin:18px 0 26px;flex:1}
 .tc .to{--bc:var(--gc);background:var(--gc);color:var(--ink);padding:16px 20px;font-size:27px;line-height:1.3}
 .tc .to b{display:block;font-size:22px;margin-bottom:4px}
+/* ---------- карта пути с семинара 4 ---------- */
+#s-map{padding:0;background:#fff}
+#ejmf{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;pointer-events:none;background:#fff}
 /* ---------- служебное ---------- */
 #wipe{position:absolute;inset:0;width:1920px;height:1080px;z-index:8;display:none;pointer-events:none}
 #cnt{position:absolute;right:96px;bottom:38px;font-size:16px;color:var(--mut);z-index:3}
@@ -215,6 +218,12 @@ aside.notes{display:none}
  </div>
  <p class="hud-inv">вложено <b id="inv">0</b> из 100</p>
 </header>
+
+<!-- 0. Карта пути с семинара 4 -->
+<section class="slide" id="s-map" data-hud="off">
+ <iframe id="ejmf" title="Карта пути Алисы с семинара 4: как сейчас и как будет" tabindex="-1"></iframe>
+ <aside class="notes" data-sp="Перед стартом">Карта пути Алисы с семинара 4 — на ней построена система стимулирования. Дальше — титульный слайд, и первый спикер сразу переходит к выводу.</aside>
+</section>
 
 <!-- 1. Обложка -->
 <section class="slide" id="s-cover" data-hud="off">
@@ -549,6 +558,9 @@ function ejmRun(){const c=$('#roadcv').getContext('2d'),pains=$$('#s-ejm .pain')
    if(t>=until){until=-1;alert=false;k++}}
   road(c,st,wx,walking?Math.floor(ph)%2:0,alert)})}
 function rankRun(){const cv=$('#rankA'),c=cv.getContext('2d');loop(t=>{c.clearRect(0,0,12,28);mini(c,0,1,t>2.2?0:Math.floor(t*8)%2);return !RM})}
+
+/* ===== карта пути: локально — соседняя папка семинара 4, на GitHub — karta-puti.html ===== */
+$('#ejmf').src=location.protocol==='file:'?'../'+encodeURIComponent('Семинар — карта пути Алисы')+'/'+encodeURIComponent('Слайд — карта пути Алисы.html'):'../karta-puti.html';
 
 /* ===== навигация ===== */
 const S=$$('.slide');let cur=-1,pending=null,WT=0;
