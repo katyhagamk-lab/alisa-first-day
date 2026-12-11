@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Прокачка Алисы — система стимулирования, семинар 5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#1B2A8C;--deep:#111C66;--ink:#0F1850;--text:#F4F6FF;--mut:#B3BFF0;--line:rgba(255,255,255,.16);
+ --g1:#FFD200;--g2:#41E08A;--g3:#5CC8FF;--g4:#FF9F45;--g5:#FF7AB6;--g6:#C9B8FF;--red:#FF5C5C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0B1247;overflow:hidden}
+body{font-family:'Golos Text',system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.px{font-family:'Press Start 2P',monospace}
+canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+a{color:#CFE0FF;text-decoration-thickness:2px;text-underline-offset:4px}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,.5));background:var(--bg);overflow:hidden}
+#stage::before{content:'';position:absolute;inset:0;pointer-events:none;
+ background-image:linear-gradient(rgba(255,255,255,.035) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.035) 2px,transparent 2px);background-size:48px 48px}
+
+/* ---------- HUD ---------- */
+#hud{position:absolute;left:96px;right:96px;top:30px;height:60px;display:flex;align-items:center;gap:28px;z-index:3;transition:opacity .3s steps(3)}
+.nohud #hud{opacity:0}
+.hud-t{font-size:22px;word-spacing:-.4em;margin-right:auto;color:var(--g1)}
+#hudFace{width:60px;height:60px;background:var(--deep);box-shadow:0 0 0 4px var(--deep)}
+.hud-bar{display:flex;width:440px;height:28px;background:var(--deep);box-shadow:0 0 0 4px var(--deep)}
+.seg{height:100%;background:var(--sc);transform:scaleX(0);transform-origin:left;transition:transform .5s steps(5)}
+.seg.on{transform:none}
+.hud-inv{font-size:26px;color:var(--mut);min-width:250px}
+.hud-inv b{font-family:'Press Start 2P',monospace;font-size:24px;color:var(--text);margin:0 6px}
+
+/* ---------- общие элементы ---------- */
+.slide{position:absolute;inset:0;padding:150px 96px 110px;display:none}
+.slide.active{display:block}
+.head{font-weight:700;font-size:64px;line-height:1.1;letter-spacing:-.01em;max-width:1500px}
+.lead{font-size:32px;line-height:1.35;color:var(--mut);margin-top:22px;max-width:1300px}
+.foot{position:absolute;left:96px;right:300px;bottom:38px;font-size:22px;line-height:1.35;color:var(--mut)}
+.ref{color:var(--mut);font-size:.82em;white-space:nowrap}
+.ci{display:inline-block;flex:none;width:32px;height:32px;background:var(--gc,var(--g1));vertical-align:-4px;
+ clip-path:polygon(25% 0,75% 0,75% 12.5%,87.5% 12.5%,87.5% 25%,100% 25%,100% 75%,87.5% 75%,87.5% 87.5%,75% 87.5%,75% 100%,25% 100%,25% 87.5%,12.5% 87.5%,12.5% 75%,0 75%,0 25%,12.5% 25%,12.5% 12.5%,25% 12.5%);
+ box-shadow:inset 5px 5px 0 rgba(255,255,255,.45),inset -5px -5px 0 rgba(0,0,0,.25)}
+
+/* печатная машинка для заголовков */
+.type .w{white-space:nowrap}
+.slide.active .type .c{animation:ch 1ms step-end both;animation-delay:calc(var(--k)*15ms + var(--td,120ms))}
+@keyframes ch{from{opacity:0}to{opacity:1}}
+/* появление ступеньками, как в старых играх */
+.slide.active .ap{animation:ap .4s steps(4) both;animation-delay:var(--d,0ms)}
+@keyframes ap{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* монеты в стопке, вид сбоку */
+.stack{display:flex;flex-direction:column-reverse;align-items:center}
+.coin{background:var(--gc,var(--g1));
+ clip-path:polygon(6% 0,94% 0,94% 18%,100% 18%,100% 82%,94% 82%,94% 100%,6% 100%,6% 82%,0 82%,0 18%,6% 18%)}
+.stack.sm .coin{width:84px;height:16px;margin-top:-4px;box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.3)}
+.stack.lg .coin{width:132px;height:24px;margin-top:-6px;box-shadow:inset 0 6px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(0,0,0,.3)}
+.slide.active .stack .coin{animation:drop .55s cubic-bezier(.5,0,.9,.6) both;animation-delay:calc(var(--d,0ms) + var(--i)*38ms)}
+@keyframes drop{0%{transform:translateY(-760px);opacity:0}12%{opacity:1}72%{transform:translateY(0)}86%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+
+/* пиксельная рамка: углы-ступеньки */
+.pxbox{box-shadow:0 -6px 0 0 var(--bc),0 6px 0 0 var(--bc),-6px 0 0 0 var(--bc),6px 0 0 0 var(--bc)}
+
+/* ---------- обложка ---------- */
+#s-cover .cv-text{position:absolute;left:120px;top:250px;width:1060px}
+#s-cover h1{font-family:'Press Start 2P',monospace;font-weight:400;font-size:100px;line-height:1.25;word-spacing:-.4em;color:var(--g1)}
+#s-cover .sub{font-size:40px;line-height:1.3;margin-top:44px;max-width:900px}
+#s-cover .course{position:absolute;left:120px;bottom:64px;font-size:26px;color:var(--mut)}
+#s-cover .keys{position:absolute;right:96px;bottom:92px;font-size:24px;color:var(--mut);display:flex;gap:36px}
+#s-cover .keys b{font-family:'Press Start 2P',monospace;font-size:18px;color:var(--text);margin-right:12px}
+.floor{position:absolute;left:1160px;right:0;top:880px;height:8px;background:rgba(255,255,255,.22)}
+#cvA{position:absolute;left:1330px;top:328px;width:240px;height:570px}
+#s-cover .pile{position:absolute;left:1600px;top:880px;transform:translateY(-100%);display:flex;align-items:flex-end;gap:6px}
+#s-cover .pile .tag{position:absolute;left:-40px;right:-40px;top:-128px;text-align:center;font-family:'Press Start 2P',monospace;font-size:44px;color:var(--g1)}
+#s-cover .pile .tag small{display:block;font-family:'Golos Text',sans-serif;font-size:22px;font-weight:500;color:var(--mut);margin-top:12px}
+
+/* ---------- 100 баллов: стопки ---------- */
+#s-alloc .alloc{position:absolute;left:96px;right:96px;top:440px;height:450px;display:grid;grid-template-columns:repeat(6,1fr);column-gap:32px}
+#s-alloc .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+#s-alloc .cnt{font-family:'Press Start 2P',monospace;font-size:48px;color:var(--gc);line-height:1;margin-bottom:14px}
+#s-alloc .names{position:absolute;left:96px;right:96px;top:906px;display:grid;grid-template-columns:repeat(6,1fr);column-gap:32px;text-align:center}
+#s-alloc .names b{display:block;font-size:30px;font-weight:600;color:var(--gc)}
+#s-alloc .names span{display:block;font-size:22px;line-height:1.3;color:var(--mut);margin-top:6px}
+.brace{position:absolute;top:376px;height:44px;border:6px solid var(--bcol);border-bottom:0;text-align:center}
+.brace span{position:relative;top:-21px;display:inline-block;line-height:1;background:var(--bg);padding:6px 16px;font-family:'Press Start 2P',monospace;font-size:22px;color:var(--bcol);white-space:nowrap}
+.b30{--bcol:var(--g1);left:96px;width:261px}
+.b70{--bcol:#fff;left:389px;right:96px}
+.slide.active .brace{animation:ap .4s steps(4) both;animation-delay:var(--d)}
+
+/* ---------- карта пути ---------- */
+#roadcv{position:absolute;left:96px;top:360px;width:1728px;height:176px}
+#s-ejm .pains{position:absolute;left:96px;top:556px;display:grid;grid-template-columns:repeat(5,320px);column-gap:32px}
+.pain{opacity:0;transform:translateY(14px)}
+.pain.hit{opacity:1;transform:none;transition:opacity .25s steps(3),transform .25s steps(3)}
+.pain .step{font-size:24px;color:var(--mut)}
+.pain .ptext{position:relative;font-size:29px;line-height:1.28;margin:10px 0 26px;padding-left:24px;min-height:112px}
+.pain .ptext::before{content:'';position:absolute;left:0;top:.38em;width:12px;height:12px;background:var(--red)}
+.pain.fixed .ptext{color:var(--mut);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
+.pain .fix{--bc:var(--gc);background:var(--gc);color:var(--ink);padding:12px 14px;font-size:24px;line-height:1.3;opacity:0;transform:translateY(12px)}
+.pain.fixed .fix{opacity:1;transform:none;transition:opacity .25s steps(3),transform .25s steps(3)}
+.pain .fix b{display:block;font-size:26px;font-weight:700;margin-bottom:4px}
+
+/* ---------- слайд группы ---------- */
+.grp{display:grid;grid-template-columns:820px 620px 1fr;column-gap:64px;height:100%}
+.gname{display:flex;align-items:center;gap:16px;font-size:32px;font-weight:600;color:var(--gc)}
+.grp .head{font-size:58px;margin:22px 0 36px}
+.offer{list-style:none}
+.offer li{position:relative;font-size:32px;line-height:1.3;padding-left:40px;margin-bottom:16px}
+.offer li::before{content:'';position:absolute;left:0;top:.42em;width:16px;height:16px;background:var(--gc)}
+.bubble{display:flex;gap:30px;align-items:flex-start;margin-top:34px}
+.bubble canvas{width:120px;height:120px;flex:none;background:var(--deep)}
+.bubble .bx{--bc:var(--text);position:relative;background:var(--text);color:var(--ink);padding:14px 22px;font-size:28px;line-height:1.3}
+.bubble .bx::before{content:'';position:absolute;left:-24px;top:34px;width:12px;height:12px;background:var(--text);box-shadow:6px -6px 0 var(--text),6px 6px 0 var(--text),12px 0 0 var(--text)}
+.bubble .bx small{display:block;font-size:22px;color:#46518C;margin-bottom:4px}
+.lbl{font-size:26px;color:var(--mut);margin-bottom:8px}
+.fact{margin-bottom:30px}
+.fact .n{font-family:'Press Start 2P',monospace;font-size:52px;line-height:1.15;color:var(--gc)}
+.fact .t{font-size:26px;line-height:1.3;margin-top:10px}
+.cases{list-style:none;margin-top:6px}
+.cases li{font-size:26px;line-height:1.32;margin-bottom:14px}
+.cases b{font-weight:600}
+.price{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:20px}
+.price .num{font-family:'Press Start 2P',monospace;font-size:68px;line-height:1.1;color:var(--gc)}
+.price .of{font-size:24px;color:var(--mut);margin:4px 0 26px;text-align:center}
+
+/* ---------- таблица рекордов ---------- */
+.score{list-style:none;margin-top:70px;width:1240px}
+.score li{display:flex;align-items:center;gap:30px;height:118px}
+.slide.active .score li{animation:ap .4s steps(4) both;animation-delay:calc(var(--i)*380ms + 700ms)}
+.score .rk{font-family:'Press Start 2P',monospace;font-size:60px;width:200px;text-align:right;color:var(--mut)}
+.score .dots{flex:1;height:8px;background:linear-gradient(90deg,rgba(255,255,255,.35) 50%,transparent 0) 0 0/24px 8px repeat-x}
+.score .co{font-size:48px;font-weight:600;min-width:330px}
+.score .me .rk,.score .me .co{color:var(--g1)}
+.here{position:absolute;left:1270px;display:flex;align-items:center;gap:20px;font-size:30px;color:var(--g1);white-space:nowrap}
+.here i{width:30px;height:36px;background:var(--g1);clip-path:polygon(100% 0,100% 100%,0 50%)}
+.slide.active .here i{animation:blink 1s steps(1) infinite 2.4s}
+@keyframes blink{50%{opacity:0}}
+#rankA{width:96px;height:224px;position:absolute;left:1764px;top:676px}
+
+/* ---------- сравнение ---------- */
+table.cmp{width:100%;border-collapse:collapse;margin-top:46px;font-size:24px;line-height:1.28}
+.cmp th,.cmp td{padding:13px 16px;text-align:left;vertical-align:top;border-bottom:2px solid var(--line)}
+.cmp th{font-size:26px;font-weight:600;color:var(--mut);padding-bottom:16px}
+.cmp td:first-child{font-weight:600;color:var(--gc);white-space:nowrap}
+.cmp td:first-child .ci{width:24px;height:24px;margin-right:12px}
+.cmp .le{background:rgba(255,210,0,.12)}
+.cmp th.le{color:var(--g1)}
+.cmp .nd{color:rgba(179,191,240,.6)}
+.slide.active .cmp td,.slide.active .cmp th{animation:ap .3s steps(3) both;animation-delay:calc(var(--c)*230ms + 500ms)}
+
+/* ---------- метрики ---------- */
+.quests{list-style:none;margin-top:52px}
+.quests li{display:grid;grid-template-columns:56px 1fr 560px 230px;align-items:center;column-gap:28px;padding:20px 0;border-bottom:2px solid var(--line);font-size:30px}
+.quests .box{width:36px;height:36px;box-shadow:inset 0 0 0 5px var(--g1)}
+.quests .now{font-size:32px;font-weight:600}
+.quests .tg{font-weight:600;color:var(--g2)}
+.quests .tg.dn{color:var(--g3)}
+.quests .hd{font-size:24px;color:var(--mut);padding:0 0 12px;border-bottom:2px solid var(--line)}
+.slide.active .quests li{animation:ap .35s steps(4) both;animation-delay:calc(var(--i)*160ms + 500ms)}
+
+/* ---------- финал ---------- */
+#s-final h1{font-family:'Press Start 2P',monospace;font-size:72px;line-height:1.3;word-spacing:-.4em;color:var(--g1);max-width:1100px;margin-top:70px}
+#s-final .sub{font-size:44px;margin-top:40px}
+#finA{position:absolute;left:1420px;top:330px;width:240px;height:570px}
+#s-final .floor{left:1240px}
+.qr{--bc:#fff;position:absolute;left:120px;top:690px;display:flex;align-items:center;gap:36px}
+.qr .code{background:#fff;padding:16px;width:232px;height:232px}
+.qr .code svg{width:200px;height:200px;display:block}
+.qr p{font-size:28px;line-height:1.35;max-width:560px}
+.qr p small{display:block;font-size:22px;color:var(--mut);margin-top:10px}
+
+/* ---------- источники ---------- */
+.srcs{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;margin-top:40px}
+.srcs ol{list-style:none}
+.srcs li{font-size:22px;line-height:1.3;margin-bottom:9px}
+
+/* ---------- служебное ---------- */
+#wipe{position:absolute;inset:0;width:1920px;height:1080px;z-index:8;display:none;pointer-events:none}
+#cnt{position:absolute;right:96px;bottom:38px;font-size:16px;color:var(--mut);z-index:3}
+#prog{position:absolute;left:0;bottom:0;height:6px;background:var(--g1);z-index:3;transition:width .3s steps(4)}
+#notes{position:absolute;left:0;right:0;bottom:0;z-index:9;background:rgba(9,14,58,.97);padding:30px 96px 40px;font-size:30px;line-height:1.4;display:none;box-shadow:0 -6px 0 var(--g1)}
+.shownotes #notes{display:block}
+#notes b{display:block;font-family:'Press Start 2P',monospace;color:var(--g1);font-size:22px;margin-bottom:14px}
+aside.notes{display:none}
+
+.rm *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body class="nohud">
+<div id="stage">
+
+<header id="hud" aria-label="Прогресс прокачки">
+ <p class="hud-t px">Прокачка Алисы</p>
+ <canvas id="hudFace" width="40" height="40" aria-hidden="true"></canvas>
+ <div class="hud-bar" aria-hidden="true">
+  <i class="seg" style="--sc:var(--g1);width:30%"></i><i class="seg" style="--sc:var(--g2);width:20%"></i><i class="seg" style="--sc:var(--g3);width:10%"></i><i class="seg" style="--sc:var(--g4);width:10%"></i><i class="seg" style="--sc:var(--g5);width:15%"></i><i class="seg" style="--sc:var(--g6);width:15%"></i>
+ </div>
+ <p class="hud-inv">вложено <b id="inv">0</b> из 100</p>
+</header>
+
+<!-- 1. Обложка -->
+<section class="slide" id="s-cover" data-hud="off">
+ <div class="cv-text">
+  <h1 class="type">Прокачка Алисы</h1>
+  <p class="sub ap" style="--d:600ms">Система стимулирования менеджера по маркетинговым коммуникациям «Ленты»: как распределить 100 баллов</p>
+ </div>
+ <div class="floor"></div>
+ <canvas id="cvA" width="80" height="190" aria-hidden="true"></canvas>
+ <div class="pile" aria-label="Бюджет 100 баллов">
+  <p class="tag">100<small>баллов бюджета</small></p>
+  <div class="stack sm" data-n="9" data-d="1900"></div><div class="stack sm" data-n="14" data-d="1900"></div><div class="stack sm" data-n="11" data-d="1900"></div>
+ </div>
+ <p class="course">Управление человеческими ресурсами, семинар 5</p>
+ <p class="keys"><span><b>→</b>дальше</span><span><b>N</b>текст спикера</span><span><b>F</b>во весь экран</span></p>
+ <aside class="notes" data-sp="Перед стартом">Титульный слайд. Первый спикер сразу переходит к выводу на следующем слайде.</aside>
+</section>
+
+<!-- 2. Распределение -->
+<section class="slide" id="s-alloc" data-hud="off">
+ <h2 class="head type">Из 100 баллов 30 идут на деньги, 70 — на то, что мешало Алисе в первый день</h2>
+ <div class="brace b30" style="--d:4900ms"><span>30 — деньги</span></div>
+ <div class="brace b70" style="--d:5300ms"><span>70 — нефинансовые инструменты</span></div>
+ <div class="alloc">
+  <div class="col" style="--gc:var(--g1)"><p class="cnt count" data-to="30" data-delay="1100" data-dur="1140" data-lin="1">30</p><div class="stack sm" data-n="30" data-d="900"></div></div>
+  <div class="col" style="--gc:var(--g2)"><p class="cnt count" data-to="20" data-delay="2340" data-dur="760" data-lin="1">20</p><div class="stack sm" data-n="20" data-d="2140"></div></div>
+  <div class="col" style="--gc:var(--g3)"><p class="cnt count" data-to="10" data-delay="3200" data-dur="380" data-lin="1">10</p><div class="stack sm" data-n="10" data-d="3000"></div></div>
+  <div class="col" style="--gc:var(--g4)"><p class="cnt count" data-to="10" data-delay="3680" data-dur="380" data-lin="1">10</p><div class="stack sm" data-n="10" data-d="3480"></div></div>
+  <div class="col" style="--gc:var(--g5)"><p class="cnt count" data-to="15" data-delay="4160" data-dur="570" data-lin="1">15</p><div class="stack sm" data-n="15" data-d="3960"></div></div>
+  <div class="col" style="--gc:var(--g6)"><p class="cnt count" data-to="15" data-delay="4600" data-dur="570" data-lin="1">15</p><div class="stack sm" data-n="15" data-d="4400"></div></div>
+ </div>
+ <div class="names">
+  <p style="--gc:var(--g1)"><b>Деньги</b><span>оклад по рынку, премия по KPI</span></p>
+  <p style="--gc:var(--g2)"><b>Развитие</b><span>наставник, карьерный трек, курсы</span></p>
+  <p style="--gc:var(--g3)"><b>График</b><span>гибрид, гибкое начало, без переработок</span></p>
+  <p style="--gc:var(--g4)"><b>Льготы</b><span>«Кафетерий льгот» к базовому ДМС</span></p>
+  <p style="--gc:var(--g5)"><b>Признание</b><span>обратная связь, признание</span></p>
+  <p style="--gc:var(--g6)"><b>Участие</b><span>KPI с руководителем, «Фабрика идей»</span></p>
+ </div>
+ <aside class="notes" data-sp="Спикер 1">На денежное вознаграждение мы выделили 30 баллов, остальные 70 направили на нефинансовые инструменты. Такое распределение основано на карте пути Алисы.</aside>
+</section>
+
+<!-- 3. Карта пути -->
+<section class="slide" id="s-ejm" data-hud="0,0,sad">
+ <h2 class="head type">Пять проблем первого дня Алисы, и ни одна не про деньги</h2>
+ <canvas id="roadcv" width="432" height="44" aria-hidden="true"></canvas>
+ <div class="pains">
+  <div class="pain" style="--gc:var(--g1)"><p class="step">Задание</p><p class="ptext">Пришло без цели, формата и срока</p><div class="fix pxbox"><b>Деньги, 30</b>Премия по 3–4 KPI, согласованным с руководителем</div></div>
+  <div class="pain" style="--gc:var(--g2)"><p class="step">Анализ</p><p class="ptext">Наставника нет: «Правильно ли я провожу анализ?»</p><div class="fix pxbox"><b>Развитие, 20</b>Наставник на испытательный срок</div></div>
+  <div class="pain" style="--gc:var(--g3)"><p class="step">Сдача работы</p><p class="ptext">В 19:30, переработка 1 ч 45 мин</p><div class="fix pxbox"><b>График, 10</b>Сроки в пределах рабочего дня, переработка — отгулом</div></div>
+  <div class="pain" style="--gc:var(--g5)"><p class="step">Ответ руководителя</p><p class="ptext">«Ок, посмотрю потом» — без обратной связи</p><div class="fix pxbox"><b>Признание, 15</b>Встреча один на один, обратная связь в тот же день</div></div>
+  <div class="pain" style="--gc:var(--g6)"><p class="step">Итог дня</p><p class="ptext">Не знает, нужна ли кому-то её работа</p><div class="fix pxbox"><b>Участие, 15</b>Выводы обсуждают на планёрке, офисный трек «Фабрики идей»</div></div>
+ </div>
+ <p class="foot">Карта пути «как сейчас» с семинара 4. Льготы (10 баллов) проблем в карте не вызвали: ДМС уже есть у «Ленты» и её конкурентов.</p>
+ <aside class="notes" data-sp="Спикер 1">Главные проблемы, которые мы выявили на прошлом семинаре, не связаны с деньгами: неясная задача, отсутствие наставника, обратной связи и признания, переработка на 1 час 45 минут. Гибрид и ДМС уже есть у «Ленты» и её конкурентов, поэтому на график и льготы выделяем по 10 баллов. Больше ресурсов направляем туда, где компания отстаёт: на доход и профессиональный рост. Начнём с денежного вознаграждения.</aside>
+</section>
+
+<!-- 4–9. Шесть групп (наполняются из данных ниже) -->
+<section class="slide grp-slide" data-g="0"></section>
+<section class="slide grp-slide" data-g="1"></section>
+<section class="slide grp-slide" data-g="2"></section>
+<section class="slide grp-slide" data-g="3"></section>
+<section class="slide grp-slide" data-g="4"></section>
+<section class="slide grp-slide" data-g="5"></section>
+
+<!-- 10. Таблица рекордов -->
+<section class="slide" id="s-rank" data-hud="6,100,joy">
+ <h2 class="head type">«Лента» — 40-я в рейтинге работодателей hh.ru за 2025 год</h2>
+ <p class="lead ap" style="--d:1000ms">До X5 — 37 мест.</p>
+ <ol class="score">
+  <li style="--i:0"><span class="rk">3</span><span class="dots"></span><span class="co">X5</span></li>
+  <li style="--i:1"><span class="rk">9</span><span class="dots"></span><span class="co">«Пятёрочка»</span></li>
+  <li style="--i:2"><span class="rk">28</span><span class="dots"></span><span class="co">«Магнит»</span></li>
+  <li class="me" style="--i:3"><span class="rk">40</span><span class="dots"></span><span class="co">«Лента»</span><span class="here"><i></i>Алиса работает здесь</span></li>
+ </ol>
+ <canvas id="rankA" width="12" height="28" aria-hidden="true"></canvas>
+ <p class="foot">Источник: [29] рейтинг работодателей hh.ru, 2026</p>
+ <aside class="notes" data-sp="Спикер 6">В рейтинге работодателей hh.ru за 2025 год X5 занимает третье место, «Магнит» — 28-е, а «Лента» — 40-е.</aside>
+</section>
+
+<!-- 11. Сравнение с отраслью -->
+<section class="slide" id="s-ind" data-hud="6,100,joy">
+ <h2 class="head type">Похожие практики уже работают у X5, «Магнита», «Ашана» и «ВкусВилла»</h2>
+ <table class="cmp">
+  <tr><th>Группа</th><th class="le">«Лента»</th><th>X5</th><th>«Магнит»</th><th>«Ашан»</th><th>«ВкусВилл»</th></tr>
+  <tr style="--gc:var(--g1)"><td><i class="ci"></i>Деньги</td><td class="le">квартальная премия</td><td class="nd">нет данных</td><td>«Финансовое благополучие»</td><td>премия по прозрачным KPI</td><td>без KPI, кешбэк 15% баллами</td></tr>
+  <tr style="--gc:var(--g2)"><td><i class="ci"></i>Развитие</td><td class="le">«Карьерное консультирование»</td><td>«Полка X5»</td><td>академия, ИПР, наставники</td><td>академия, наставник новичку</td><td class="nd">нет данных</td></tr>
+  <tr style="--gc:var(--g3)"><td><i class="ci"></i>График</td><td class="le">гибрид</td><td>гибрид</td><td>гибрид, удалёнка</td><td class="nd">нет данных</td><td>гибрид, свободный график</td></tr>
+  <tr style="--gc:var(--g4)"><td><i class="ci"></i>Льготы</td><td class="le">ДМС, пилот «Кафетерия льгот»</td><td>ДМС, страхование, скидки</td><td>программа «Ягоды»</td><td>расширенный ДМС, кешбэк 10%</td><td>частичная компенсация ДМС</td></tr>
+  <tr style="--gc:var(--g5)"><td><i class="ci"></i>Признание</td><td class="le">«Лента Баллы»</td><td class="nd">нет данных</td><td>«Награды и признание»</td><td>«Система признания»</td><td class="nd">нет данных</td></tr>
+  <tr style="--gc:var(--g6)"><td><i class="ci"></i>Участие</td><td class="le">«Фабрика идей», «Лента Пульс»</td><td>прозрачность целей</td><td>«Реальное участие — реальное влияние»</td><td>конкурсы идей, открытые двери</td><td>решения на основе обратной связи</td></tr>
+ </table>
+ <p class="foot">«Нет данных» — практику не нашли в открытых источниках. Источники по каждой компании — на слайдах групп и в списке в конце.</p>
+ <aside class="notes" data-sp="Спикер 6">Вместо простого копирования практик конкурентов мы объединяем конкурентную оплату, карьерный рост, гибкость, признание и самостоятельность сотрудника.</aside>
+</section>
+
+<!-- 12. Метрики -->
+<section class="slide" id="s-met" data-hud="6,100,joy">
+ <h2 class="head type">Как проверим, что прокачка сработала</h2>
+ <ul class="quests">
+  <li class="hd" style="--i:0"><span></span><span>Метрика</span><span>Сейчас</span><span>Цель</span></li>
+  <li style="--i:1"><i class="box"></i><span>Текучесть в головном офисе и региональных дирекциях</span><span class="now">16,3% в 2025 году <span class="ref">[23]</span></span><span class="tg dn">↓ снизить</span></li>
+  <li style="--i:2"><i class="box"></i><span>eNPS по опросу «Лента Пульс»</span><span class="now">48% <span class="ref">[27]</span></span><span class="tg">↑ повысить</span></li>
+  <li style="--i:3"><i class="box"></i><span>Оценка «уровень дохода» на Dream Job</span><span class="now">3,3 из 5 <span class="ref">[3]</span></span><span class="tg">↑ повысить</span></li>
+  <li style="--i:4"><i class="box"></i><span>Оценка «возможности роста» на Dream Job</span><span class="now">3,4 из 5 <span class="ref">[3]</span></span><span class="tg">↑ повысить</span></li>
+  <li style="--i:5"><i class="box"></i><span>Доля прошедших испытательный срок</span><span class="now">замерить на старте</span><span class="tg">↑ повысить</span></li>
+  <li style="--i:6"><i class="box"></i><span>Место в рейтинге работодателей hh.ru</span><span class="now">40-е <span class="ref">[29]</span></span><span class="tg">↑ подняться</span></li>
+ </ul>
+ <p class="foot">Источники: [3] Dream Job; [23] «Лента», 2026; [27] «Лента Пульс», 2026; [29] рейтинг работодателей hh.ru, 2026</p>
+ <aside class="notes" data-sp="Спикер 6">Эффективность будем оценивать по пяти показателям: текучести офисных сотрудников, доле прошедших испытательный срок, eNPS и оценкам дохода и карьерного роста на Dream Job. Исходные ориентиры уже есть: текучесть в головном офисе и региональных дирекциях — 16,3%, а eNPS по опросу «Лента Пульс» — 48%.</aside>
+</section>
+
+<!-- 13. Финал -->
+<section class="slide" id="s-final" data-hud="6,100,joy">
+ <h1 class="type">Все 100 баллов вложены</h1>
+ <p class="sub ap" style="--d:900ms">Спасибо! Готовы ответить на вопросы.</p>
+ <div class="qr ap" style="--d:1300ms">
+  <div class="code pxbox"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path stroke="#0F1850" d="M0 0.5h7m2 0h1m2 0h1m5 0h3m2 0h1m2 0h7M0 1.5h1m5 0h1m2 0h2m4 0h1m2 0h1m1 0h3m1 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h1m6 0h2m1 0h1m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m2 0h1m2 0h1m2 0h1m3 0h3m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h4m3 0h2m1 0h2m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m2 0h4m2 0h3m1 0h1m2 0h1m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h2m6 0h1m1 0h5M0 8.5h1m1 0h5m3 0h1m2 0h2m2 0h3m2 0h1m1 0h1m1 0h5M0 9.5h1m1 0h4m2 0h1m1 0h1m2 0h1m2 0h6m1 0h1m2 0h2m1 0h2m1 0h1M1 10.5h1m3 0h4m4 0h5m3 0h2m2 0h2m1 0h1m1 0h2M1 11.5h5m2 0h4m1 0h1m1 0h4m1 0h2m2 0h2m2 0h5M0 12.5h1m5 0h1m1 0h1m1 0h3m1 0h3m2 0h2m1 0h2m1 0h1m1 0h3m1 0h2M0 13.5h2m1 0h1m1 0h1m1 0h4m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h2m2 0h3M0 14.5h1m1 0h2m2 0h1m2 0h1m1 0h7m2 0h1m1 0h1m2 0h2m2 0h3M1 15.5h2m1 0h2m4 0h1m2 0h1m1 0h1m2 0h1m2 0h7m1 0h2M0 16.5h1m1 0h1m2 0h2m5 0h1m2 0h3m4 0h1m2 0h1m1 0h2m3 0h1M0 17.5h1m1 0h1m1 0h2m2 0h1m3 0h3m1 0h1m1 0h4m1 0h1m2 0h2m1 0h2m1 0h1M0 18.5h4m1 0h3m1 0h1m1 0h5m2 0h1m1 0h2m2 0h2m1 0h2m1 0h1M0 19.5h2m2 0h2m2 0h4m1 0h1m1 0h1m4 0h3m3 0h7M0 20.5h1m1 0h2m1 0h5m1 0h1m1 0h2m3 0h2m2 0h1m2 0h1m1 0h3m1 0h2M0 21.5h3m1 0h1m2 0h2m1 0h1m1 0h1m2 0h2m3 0h4m2 0h1m2 0h1m2 0h1M0 22.5h1m1 0h5m2 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2M0 23.5h1m4 0h1m4 0h2m2 0h1m1 0h1m2 0h9m1 0h3M0 24.5h1m2 0h4m1 0h1m1 0h1m1 0h3m2 0h1m1 0h1m2 0h1m1 0h5M8 25.5h2m1 0h2m3 0h4m3 0h2m3 0h1m1 0h1m1 0h1M0 26.5h7m3 0h4m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h3m1 0h8m1 0h4m3 0h4M0 28.5h1m1 0h3m1 0h1m1 0h2m5 0h2m2 0h1m4 0h6m2 0h1M0 29.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m4 0h3m2 0h1m2 0h2M0 30.5h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h2m1 0h1m1 0h3m1 0h1m1 0h2m1 0h2M0 31.5h1m5 0h1m3 0h4m1 0h1m3 0h5m2 0h1m1 0h3M0 32.5h7m1 0h4m2 0h4m1 0h1m2 0h4m1 0h1m1 0h1m1 0h1"/></svg></div>
+  <p>Пройдите первый день Алисы сами: игра по карте пути с семинара 4<small>katyhagamk-lab.github.io/alisa-first-day</small></p>
+ </div>
+ <div class="floor"></div>
+ <canvas id="finA" width="80" height="190" aria-hidden="true"></canvas>
+ <aside class="notes" data-sp="Спикер 6">Спасибо за внимание, готовы ответить на ваши вопросы.</aside>
+</section>
+
+<!-- 14. Источники -->
+<section class="slide" id="s-src" data-hud="off">
+ <h2 class="head">Источники</h2>
+ <div class="srcs">
+  <ol>
+   <li>1. «Работа.ру» и «СберПодбор», 2026 — <a href="https://finance.mail.ru/article/pochti-tret-rossiyan-planiruyut-smenit-rabotu-v-2026-godu-69196898/">finance.mail.ru</a></li>
+   <li>2. hh.ru, демотиваторы, 2023 — <a href="https://hh.ru/article/31846">hh.ru</a></li>
+   <li>3. Dream Job, отзывы о «Ленте» — <a href="https://dreamjob.ru/employers/26011">dreamjob.ru</a></li>
+   <li>4. SuperJob, похвала, 2024 — <a href="https://www.sostav.ru/publication/rossiyane-stali-chashche-nuzhdatsya-v-pokhvale-ot-rukovodstva-70072.html">sostav.ru</a></li>
+   <li>5. hh.ru, надёжный работодатель, 2026 — <a href="https://www.sostav.ru/publication/idealnyj-rabotodatel-85705.html">sostav.ru</a></li>
+   <li>6. «Лента», вакансия на hh.ru, 2026 — <a href="https://hh.ru/vacancy/135880173">hh.ru</a></li>
+   <li>7. X5, вакансия на hh.ru, 2026 — <a href="https://hh.ru/vacancy/135868755">hh.ru</a></li>
+   <li>8. «Магнит», годовой отчёт 2025 — <a href="https://ar2025.magnit.com/downloads/ru/MAGNIT_AR_2025_%D0%9C%D0%B0%D0%B3%D0%BD%D0%B8%D1%82%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%BE%D1%82%D1%80%D1%83%D0%B4%D0%BD%D0%B8%D0%BA%D0%BE%D0%B2.pdf">ar2025.magnit.com</a></li>
+   <li>9. «Ашан», страница на hh.ru — <a href="https://hh.ru/employer/54979">hh.ru</a></li>
+   <li>10. SuperJob, индексация, 2026 — <a href="https://ru.themoscowtimes.com/2026/11/04/rekordnoe-za-6-let-chislo-rabotayuschih-rossiyan-zayavili-o-zhelanii-poluchit-pribavku-k-zarplate-iz-za-rosta-rashodov-a210453">themoscowtimes.com</a></li>
+   <li>11. hh.ru, рост окладов, 2026 — <a href="https://finance.mail.ru/article/opros-pokazal-skolko-kompanij-povysili-rabotnikam-zarplatu-v-2026-godu-69211147/">finance.mail.ru</a></li>
+   <li>12. hh.ru и PR DEV, зарплаты, 2026 — <a href="https://finance.mail.ru/article/v-rossii-kompanii-stali-predlagat-bolshe-deneg-kreativnyim-rabotnikam-69201995/">finance.mail.ru</a></li>
+   <li>13. «ВкусВилл», работа в офисе — <a href="https://vkusvill.ru/job/office/">vkusvill.ru</a></li>
+   <li>14. SuperJob, льготы, 2026 — <a href="https://finance.mail.ru/article/sotspaket-trebuet-lecheniya-69204840/">finance.mail.ru</a></li>
+   <li>15. SuperJob, льготы до 35 лет, 2026 — <a href="https://www.gazeta.press/business/news/2026/11/05/29680831.shtml">gazeta.press</a></li>
+  </ol>
+  <ol>
+   <li>16. «Сколково», барьеры карьеры, 2026 — <a href="https://rg.ru/2026/01/26/fatalisty-v-ofise-45-rossiian-uvereny-chto-ot-nih-nichego-ne-zavisit-v-karere.html">rg.ru</a></li>
+   <li>17. ВШБ НИУ ВШЭ, HR-тренды 2025 — <a href="https://id.hse.ru/data/2025/02/28/1967522096/HR_trends_site.pdf">id.hse.ru</a></li>
+   <li>18. X5, «Полка X5», 2022 — <a href="https://new-retail.ru/novosti/retail/x5_zapuskaet_korporativnyy_universitet7758/">new-retail.ru</a></li>
+   <li>19. «Магнит OMNI», страница на hh.ru — <a href="https://hh.ru/employer/3590333">hh.ru</a></li>
+   <li>20. «Лента», карьерное консультирование, 2026 — <a href="https://www.retail.ru/rbc/pressreleases/servis-karernoe-konsultirovanie-v-gruppe-lenta-podvel-itogi-pervogo-goda-raboty/">retail.ru</a></li>
+   <li>21. Роскачество, формат работы, 2026 — <a href="https://www.rbc.ru/rbcfreenews/6a9aef8238f515e6ae04f23c">rbc.ru</a></li>
+   <li>22. SuperJob, удалёнка, 2026 — <a href="https://vfokuse.mail.ru/articles/69596598-opros-kazhdyj-tretij-sotrudnik-na-udalenke-gotov-uvolitsya-pri-neobhodimosti-vernutsya/">vfokuse.mail.ru</a></li>
+   <li>23. «Лента», текучесть кадров, 2026 — <a href="https://www.retail.ru/news/tekuchest-kadrov-v-gruppe-lenta-snizilas-na-19-2-aprelya-2026-276279/">retail.ru</a></li>
+   <li>24. Mercer, Global Talent Trends 2026 — <a href="https://www.mercer.com/en-us/about/newsroom/mercer-s-global-talent-trends-2026-report/">mercer.com</a></li>
+   <li>25. «Лента», «Фабрика идей», 2026 — <a href="https://www.retail.ru/news/lenta-v-2025-m-godu-idei-sotrudnikov-seti-prinesli-kompanii-bolee-150-mln-rubley-29-iyulya-2026-280410/">retail.ru</a></li>
+   <li>26. «Русская школа управления», 2026 — <a href="https://www.retail.ru/rbc/pressreleases/rukovoditeli-ne-znayut-o-problemakh-v-svoikh-kompaniyakh-potomu-chto-sotrudniki-predpochitayut-molch/">retail.ru</a></li>
+   <li>27. «Лента Пульс», 2026 — <a href="https://new-retail.ru/novosti/retail/bolshe_poloviny_sotrudnikov_lenty_gotovy_rekomendovat_kompaniyu_kak_rabotodatelya/">new-retail.ru</a></li>
+   <li>28. «ВкусВилл», о компании — <a href="https://vkusvill.ru/job/about/">vkusvill.ru</a></li>
+   <li>29. Рейтинг работодателей hh.ru, 2026 — <a href="https://www.retail.ru/news/headhunter-nazval-luchshikh-rabotodateley-rossii-po-itogam-2025-goda-21-yanvarya-2026-273606/">retail.ru</a></li>
+  </ol>
+ </div>
+ <aside class="notes" data-sp="Для вопросов">Номера в квадратных скобках на слайдах ведут сюда. Ссылки открываются по щелчку.</aside>
+</section>
+
+<canvas id="wipe" width="16" height="9"></canvas>
+<p id="cnt" class="px"></p>
+<i id="prog"></i>
+<div id="notes" role="region" aria-live="polite"><b id="notesSp"></b><p id="notesText"></p></div>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;if(RM)document.body.classList.add('rm');
+const esc=s=>s.replace(/[&<>]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+
+/* ===== пиксельная Алиса — тот же персонаж, что в игре «Первый день Алисы» ===== */
+const R=(c,x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+function sh(h,f){const n=parseInt(h.slice(1),16),k=v=>Math.max(0,Math.min(255,Math.round(v*f)));return 'rgb('+k(n>>16)+','+k(n>>8&255)+','+k(n&255)+')'}
+const CAST={a:{hair:'#7a3f22',skin:'#f3c9a6',shirt:'#1d3d95',inner:'#ffffff',hs:'long',eye:'#6a4426',top:'jacket',badge:1,fem:1}};
+function person(c,k,X,Y,o){const L=CAST[k],sk=L.skin,skd=sh(sk,.84),hr=L.hair,hrd=sh(hr,.7),hrl=sh(hr,1.35),cl=L.shirt,cld=sh(cl,.74),cll=sh(cl,1.22),ink='#2b2433',f=o.face||'neutral';
+ X=Math.round(X);Y=Math.round(Y+(o.bob||0));
+ R(c,X-17,Y+6,34,62,hrd);R(c,X-15,Y+68,30,4,hrd);
+ for(let y=38;y<172;y++){const hw=y<40?12:y<43?17:y<96?18-Math.round((y-43)*4/53):14+Math.min(3,(y-96)>>2);R(c,X-hw,Y+y,hw*2,1,cl);R(c,X+hw-3,Y+y,3,1,cld);R(c,X-hw,Y+y,1,1,cll)}
+ for(let y=38;y<78;y++){const v=Math.max(0,Math.round(7-(y-38)*7/40));if(v){R(c,X-v,Y+y,v*2,1,L.inner);R(c,X-v-1,Y+y,1,1,cld);R(c,X+v,Y+y,1,1,cld)}}
+ R(c,X-1,Y+82,2,2,cld);R(c,X-1,Y+94,2,2,cld);
+ R(c,X-4,Y+39,1,18,'#ffd200');R(c,X+3,Y+39,1,18,'#ffd200');R(c,X-5,Y+56,10,12,'#ffffff');R(c,X-5,Y+56,10,3,'#ffd200');R(c,X-3,Y+61,6,1,'#9aa0b4');R(c,X-3,Y+63,4,1,'#9aa0b4');
+ const sw=o.arm||0,up=o.up||0;[[X-20,sw],[X+14,-sw]].forEach(([ax,a],i)=>{if(up){R(c,ax,Y+20,6,24,cl);R(c,ax,Y+13,6,7,sk);return}const e=104+a;R(c,ax,Y+41,6,e-41,cl);R(c,i?ax:ax+5,Y+45,1,e-45,cld);R(c,ax,Y+e-2,6,2,L.inner);R(c,ax,Y+e,6,7,sk);R(c,ax,Y+e,6,1,skd)});
+ R(c,X-4,Y+30,8,9,sk);R(c,X-4,Y+30,8,3,skd);
+ for(let y=6;y<34;y++){const hw=y<24?12:y<27?11:y<29?10:y<31?8:y<33?6:4;R(c,X-hw,Y+y,hw*2,1,sk)}
+ R(c,X+11,Y+14,1,12,skd);R(c,X-14,Y+16,2,6,sk);R(c,X+12,Y+16,2,6,sk);R(c,X+12,Y+17,1,4,skd);
+ for(let y=0;y<10;y++){const hw=y<1?8:y<2?11:y<3?13:14;R(c,X-hw,Y+y,hw*2,1,hr)}R(c,X-9,Y+2,8,1,hrl);R(c,X-11,Y+3,3,1,hrl);
+ R(c,X-14,Y+9,28,2,hr);[[-12,11,7,3],[-5,11,6,2],[1,11,6,3],[7,11,6,2]].forEach(p=>R(c,X+p[0],Y+p[1],p[2],p[3],hr));R(c,X-15,Y+8,4,30,hr);R(c,X+11,Y+8,4,30,hr);R(c,X-17,Y+34,6,28,hr);R(c,X+11,Y+34,6,28,hr);R(c,X-16,Y+62,4,3,hr);R(c,X+12,Y+62,4,3,hr);R(c,X-13,Y+16,1,18,hrd);R(c,X+12,Y+16,1,18,hrd);R(c,X-15,Y+40,1,18,hrl);
+ const ey=Y+17;
+ [X-10,X+4].forEach((ex,i)=>{
+  if(o.blink||f==='joy'){if(f==='joy'&&!o.blink){R(c,ex,ey+4,1,1,ink);R(c,ex+1,ey+3,4,1,ink);R(c,ex+5,ey+4,1,1,ink)}else R(c,ex,ey+4,6,1,ink)}
+  else{R(c,ex,ey,6,1,ink);R(c,i?ex+6:ex-1,ey-1,1,1,ink);R(c,i?ex+5:ex,ey-1,1,1,ink);R(c,ex,ey+1,6,5,'#fff');R(c,ex+1,ey+1,4,5,L.eye);R(c,ex+1,ey+5,4,1,sh(L.eye,1.35));R(c,ex+2,ey+2,2,3,ink);R(c,ex+1,ey+1,2,2,'#fff');R(c,ex+4,ey+4,1,1,'#fff');
+   if(f==='sad'||f==='worried')R(c,ex,ey+1,6,1,skd)}
+  const [ou,inn]={joy:[14,14],smile:[14,14],neutral:[15,15],doubt:i?[13,13]:[15,15],worried:[15,13],sad:[15,13]}[f]||[15,15];
+  if(i===0){R(c,ex,Y+ou,3,1,hrd);R(c,ex+3,Y+inn,3,1,hrd)}else{R(c,ex,Y+inn,3,1,hrd);R(c,ex+3,Y+ou,3,1,hrd)}});
+ R(c,X-1,Y+22,1,2,skd);
+ const mc='#a8423f',md='#6e2230',mt='#e68c8c';
+ switch(f){case 'joy':R(c,X-4,Y+26,7,1,md);R(c,X-3,Y+27,5,2,md);R(c,X-2,Y+28,3,1,mt);break;
+  case 'smile':R(c,X-4,Y+26,1,1,mc);R(c,X-3,Y+27,6,1,mc);R(c,X+3,Y+26,1,1,mc);break;
+  case 'doubt':R(c,X-3,Y+27,4,1,mc);R(c,X+1,Y+26,1,1,mc);break;
+  case 'worried':R(c,X-4,Y+28,2,1,mc);R(c,X-2,Y+27,2,1,mc);R(c,X,Y+28,2,1,mc);break;
+  case 'sad':R(c,X-4,Y+28,1,1,mc);R(c,X-3,Y+27,5,1,mc);R(c,X+2,Y+28,1,1,mc);break;
+  default:R(c,X-3,Y+27,5,1,mc)}
+ if(f==='joy'||f==='smile'){R(c,X-11,Y+23,4,1,'#f2a3a0');R(c,X+7,Y+23,4,1,'#f2a3a0')}
+ if(f==='worried'){R(c,X+14,Y+8,2,2,'#9fd3ff');R(c,X+13,Y+10,4,4,'#9fd3ff');R(c,X+14,Y+11,1,1,'#fff')}
+ if(f==='sad')R(c,X-8,Y+23,1,3,'#9fd3ff')}
+function drawFace(cv,face,blink){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);person(c,'a',20,5,{face,blink})}
+/* маленькая Алиса для дороги дня */
+function mini(c,x,y,fr){x=Math.round(x);const H='#7a3f22',S='#f3c9a6',J='#1d3d95',P='#2b2f3a';
+ R(c,x+2,y,8,3,H);R(c,x+1,y+2,2,10,H);R(c,x+9,y+2,2,10,H);R(c,x+3,y+3,6,5,S);R(c,x+4,y+5,1,1,'#2b2433');R(c,x+7,y+5,1,1,'#2b2433');R(c,x+5,y+8,2,1,S);
+ R(c,x+2,y+9,8,10,J);R(c,x+5,y+9,2,3,'#fff');R(c,x+3,y+12,1,3,'#ffd200');R(c,x+1,y+10+(fr?1:0),1,7,J);R(c,x+10,y+10+(fr?0:1),1,7,J);
+ if(fr){R(c,x+3,y+19,2,7,P);R(c,x+7,y+19,2,6,P)}else{R(c,x+3,y+19,2,6,P);R(c,x+7,y+19,2,7,P)}}
+
+/* ===== данные шести групп ===== */
+const SRC={1:'«Работа.ру» и «СберПодбор», 2026',2:'hh.ru, 2023',3:'Dream Job',4:'SuperJob, 2024',5:'hh.ru, 2026',6:'«Лента», вакансия на hh.ru, 2026',8:'«Магнит», годовой отчёт 2025',9:'«Ашан», hh.ru',13:'«ВкусВилл»',14:'SuperJob, 2026',15:'SuperJob, 2026',16:'«Сколково», 2026',18:'X5, 2022',20:'«Лента», 2026',21:'Роскачество, 2026',22:'SuperJob, 2026',23:'«Лента», 2026',25:'«Лента», 2026',26:'«Русская школа управления», 2026',28:'«ВкусВилл»'};
+const G=[
+ {c:'--g1',name:'Денежное вознаграждение',pts:30,hud:'1,30,doubt',
+  head:'Оклад по рынку и премия по KPI, которые Алиса согласует сама',
+  offers:['Оклад на уровне рыночной медианы для маркетинга','Квартальная премия по 3–4 KPI: результат кампаний, сроки, бюджет','KPI сотрудник согласует с руководителем'],
+  pain:['Карта пути, шаг «Задание»','Задание пришло без цели и критериев результата','sad'],
+  facts:[['55','%','назвали рост зарплаты главным мотивом смены работы в 2025 году',[1]],['3,3',' из 5','оценка уровня дохода сотрудниками «Ленты» на Dream Job',[3]]],
+  cases:[['«Лента»','квартальная премия в офисной вакансии',[6]],['«Ашан»','премия по прозрачным KPI',[9]],['«Магнит»','«справедливая оплата труда» в программе «Ягоды»',[8]]],
+  sp:'Спикер 2',notes:'По исследованию «Работа.ру» и «СберПодбора» за 2026 год, главным мотивом смены работы в 2025 году стало повышение зарплаты — его назвали 55% опрошенных. При этом сотрудники «Ленты» оценивают уровень дохода всего на 3,3 из 5 на Dream Job. Предлагаем установить оклад на уровне рыночной медианы и сохранить квартальную премию. Как и в «Ашане», её расчёт должен опираться на прозрачные KPI. Сотрудник вместе с руководителем согласует 3–4 показателя, связанных с результатами кампаний, сроками и соблюдением бюджета. Однако удержать сотрудника только деньгами недостаточно.'},
+ {c:'--g2',name:'Профессиональное развитие',pts:20,hud:'2,50,neutral',
+  head:'Наставник на испытательный срок и понятный карьерный трек',
+  offers:['Наставник на испытательный срок','План развития и карьерный трек через «Карьерное консультирование»','Годовой бюджет на внешние курсы и конференции по маркетингу и аналитике'],
+  pain:['Карта пути, шаг «Анализ»','«Правильно ли я провожу анализ?» Наставника не назначили','worried'],
+  facts:[['41','%','сотрудников младше 35 лет хотят обучение за счёт компании',[15]],['47','%','видят главный барьер карьеры в отсутствии чётких траекторий',[16]]],
+  cases:[['«Магнит»','ИПР и наставничество; 67% управленческих вакансий закрыты своими',[8]],['X5','корпоративный университет «Полка X5»',[18]],['«Лента»','«Карьерное консультирование»: полезность 9,4 из 10',[20]]],
+  sp:'Спикер 3',notes:'По данным SuperJob за 2026 год, обучение за счёт работодателя востребовано у 41% сотрудников младше 35 лет. У «Магнита» уже действуют индивидуальные планы развития и наставничество, а в 2025 году 67% управленческих вакансий компания закрыла своими сотрудниками. Предлагаем закрепить наставника на испытательный срок, сформировать карьерный трек через сервис «Карьерное консультирование» и выделить годовой бюджет на внешние курсы и конференции.'},
+ {c:'--g3',name:'График работы',pts:10,hud:'3,60,neutral',
+  head:'Гибрид остаётся, а переработка превращается в отгул',
+  offers:['Гибрид сохраняем','Гибкое начало рабочего дня','Сроки задач — в пределах рабочего дня, переработка компенсируется отгулом'],
+  pain:['Карта пути, шаг «Сдача работы»','Сдала работу в 19:30: переработка 1 ч 45 мин в первый же день','sad'],
+  facts:[['41','%','считают идеальным форматом гибрид, ещё 44% — удалёнку',[21]],['36','%','работающих удалённо или в гибриде готовы уйти при полной отмене удалёнки',[22]]],
+  cases:[['«Лента»','гибрид, офис раз в неделю',[6]],['«Магнит»','гибкий график, гибрид и удалёнка',[8]],['«ВкусВилл»','у части команд свободный график с оценкой по результату',[13]]],
+  sp:'Спикер 3',notes:'Также сохраняем гибрид, вводим гибкое начало рабочего дня, устанавливаем сроки задач в пределах рабочего дня и компенсируем переработки отгулами. Далее рассмотрим льготы и признание.'},
+ {c:'--g4',name:'Материальное неденежное',pts:10,hud:'4,70,smile',
+  head:'К базовому ДМС — льготы, которые сотрудник выбирает сам',
+  offers:['Расширяем пилот «Кафетерий льгот» на офис','К базовому ДМС на выбор: спорт, обучение, питание или дополнительный день отпуска'],
+  pain:['Почему только 10 баллов','ДМС уже есть у «Ленты» и всех конкурентов. Выделяемся выбором, а не суммой','neutral'],
+  facts:[['41','%','хотят ДМС — самая желанная льгота; обучение — 35%',[14]],['51','%','сотрудников младше 35 лет выбирают ДМС, 41% — обучение',[15]]],
+  cases:[['«Лента»','ДМС со стоматологией, скидки; пилот «Кафетерий льгот»',[6,23]],['«Магнит»','все льготы в программе «Ягоды», набор по потребностям',[8]],['«Ашан»','расширенный ДМС, кешбэк 10%',[9]]],
+  sp:'Спикер 4',notes:'Предлагаем расширить действующий пилот «Кафетерий льгот» на офис. Помимо базового ДМС, сотрудник сможет выбрать спорт, обучение, питание или дополнительный день отпуска. У «Магнита» все льготы уже объединены в программу «Ягоды», а набор зависит от потребностей сотрудников.'},
+ {c:'--g5',name:'Моральное стимулирование',pts:15,hud:'5,85,smile',
+  head:'Обратная связь в день сдачи, а не «посмотрю потом»',
+  offers:['Встреча один на один раз в неделю и после крупной задачи','Обратная связь по работе в тот же день','Признание на планёрке, номинация «Кампания квартала», «Лента Баллы» за результаты'],
+  pain:['Карта пути, ответ руководителя','«Ок, посмотрю потом». Работу не открыли, обратной связи не было','sad'],
+  facts:[['57','%','маркетологов нужна похвала руководителя; в среднем — 40%',[4]],['70','%','маркетологов и PR теряют мотивацию без уважения к их работе',[2]]],
+  cases:[['«Магнит»','блок «Награды и признание» в программе «Ягоды»',[8]],['«Ашан»','«Система признания»',[9]],['«Лента»','«Лента Баллы» за идеи и оценку идей коллег',[25]]],
+  sp:'Спикер 4',notes:'На моральное стимулирование выделяем больше. По исследованию SuperJob за 2024 год, похвала руководителя важна для 57% маркетологов. Поэтому вводим еженедельные индивидуальные встречи и встречи после крупных задач, обратную связь в день сдачи работы, признание на планёрках, номинацию «Кампания квартала» и начисление «Лента Баллов» за результаты. Следующий инструмент — участие в принятии решений.'},
+ {c:'--g6',name:'Участие в принятии решений',pts:15,hud:'6,100,joy',
+  head:'Выводы Алисы обсуждают на планёрке',
+  offers:['KPI и план кампаний — вместе с руководителем','Выводы сотрудника обсуждают на планёрке','Офисный трек «Фабрики идей»'],
+  pain:['Карта пути, итог дня','Алиса ждёт свободы действовать, но не знает, нужна ли кому-то её работа','doubt'],
+  facts:[['50','%','считают признаком надёжного работодателя учёт идей сотрудников',[5]],['68','%','хоть раз промолчали о проблеме: «ничего не изменится»',[26]]],
+  cases:[['«Лента»','«Фабрика идей»: почти 5 тыс. идей в 2025 году, эффект более 150 млн рублей',[25]],['«ВкусВилл»','«принимаем решения на основе обратной связи»',[28]],['«Ашан»','конкурсы идей, политика открытых дверей',[9]]],
+  sp:'Спикер 5',notes:'По исследованию hh.ru за 2026 год, 50% опрошенных считают открытый диалог и учёт идей сотрудников признаком надёжного работодателя. Во «ВкусВилле» обратная связь уже используется при принятии решений. У самой «Ленты» есть успешный инструмент — «Фабрика идей». В 2025 году сотрудники предложили почти 5 тысяч идей, а экономический эффект превысил 150 миллионов рублей. Предлагаем создать офисное направление «Фабрики идей», совместно с руководителем формировать KPI и планы кампаний, а выводы маркетолога обсуждать на планёрках. Остаётся определить, как оценить эффективность всей системы.'}];
+const ref=a=>`<span class="ref">[${a.join(', ')}]</span>`;
+$$('.grp-slide').forEach(sec=>{const g=G[+sec.dataset.g];sec.style.setProperty('--gc',`var(${g.c})`);sec.dataset.hud=g.hud;
+ const used=[...new Set([...g.facts.flatMap(f=>f[3]),...g.cases.flatMap(c=>c[2])])].sort((a,b)=>a-b);
+ sec.innerHTML=`<div class="grp">
+ <div>
+  <p class="gname"><i class="ci"></i>${g.name}</p>
+  <h2 class="head type">${g.head}</h2>
+  <ul class="offer">${g.offers.map((o,i)=>`<li class="ap" style="--d:${1000+i*170}ms">${o}</li>`).join('')}</ul>
+  <div class="bubble ap" style="--d:1700ms"><canvas class="face" width="40" height="40" data-face="${g.pain[2]}" aria-hidden="true"></canvas><p class="bx pxbox"><small>${g.pain[0]}</small>${g.pain[1]}</p></div>
+ </div>
+ <div>
+  <p class="lbl">Что говорят исследования</p>
+  ${g.facts.map((f,i)=>`<div class="fact ap" style="--d:${500+i*300}ms"><p class="n"><span class="count" data-to="${f[0]}" data-delay="${600+i*300}" data-dur="900">${f[0]}</span>${f[1]}</p><p class="t">${f[2]} ${ref(f[3])}</p></div>`).join('')}
+  <p class="lbl" style="margin-top:6px">Кто уже так делает</p>
+  <ul class="cases">${g.cases.map((c,i)=>`<li class="ap" style="--d:${1500+i*150}ms"><b>${c[0]}</b> — ${c[1]} ${ref(c[2])}</li>`).join('')}</ul>
+ </div>
+ <div class="price"><p class="num"><span class="count" data-to="${g.pts}" data-delay="700" data-dur="${g.pts*38}" data-lin="1">${g.pts}</span></p><p class="of">баллов из 100</p><div class="stack lg" data-n="${g.pts}" data-d="400"></div></div>
+</div>
+<p class="foot">Источники: ${used.map(n=>`[${n}] ${SRC[n]}`).join('; ')}</p>
+<aside class="notes" data-sp="${g.sp}">${g.notes}</aside>`});
+
+/* ===== подготовка: монеты, буквы заголовков, столбцы таблицы ===== */
+$$('.stack').forEach(st=>{const n=+st.dataset.n,d=+st.dataset.d||0;let h='';for(let i=0;i<n;i++)h+=`<i class="coin" style="--i:${i};--d:${d}ms"></i>`;st.innerHTML=h});
+$$('.type').forEach(el=>{let k=0;const txt=el.textContent.trim().replace(/\s+/g,' ');el.setAttribute('aria-label',txt);
+ el.innerHTML=txt.split(' ').map(w=>'<span class="w" aria-hidden="true">'+[...w].map(ch=>`<span class="c" style="--k:${k++}">${esc(ch)}</span>`).join('')+'</span>').join(' ')});
+$$('#s-ind tr').forEach(tr=>[...tr.children].forEach((td,i)=>td.style.setProperty('--c',i)));
+
+/* ===== счётчики ===== */
+const fmt=(x,d)=>x.toFixed(d).replace('.',',');
+let TOK=0;
+function countUp(el){const to=el.dataset.to,dec=(to.split(',')[1]||'').length,v=parseFloat(to.replace(',','.'));
+ if(RM){el.textContent=to;return}
+ const dl=+el.dataset.delay||0,du=+el.dataset.dur||900,lin=!!el.dataset.lin,tok=TOK,t0=performance.now()+dl;el.textContent=fmt(0,dec);
+ (function f(t){if(tok!==TOK)return;const p=Math.min(1,Math.max(0,(t-t0)/du)),e=lin?p:1-Math.pow(1-p,3);el.textContent=fmt(v*e,dec);if(p<1)requestAnimationFrame(f)})(performance.now())}
+
+/* ===== HUD ===== */
+let invNow=0,hudFace='sad',HT=0;
+function hud(sec){const h=sec.dataset.hud;const off=!h||h==='off';document.body.classList.toggle('nohud',off);if(off)return;
+ const [l,inv,face]=h.split(',');$$('#hud .seg').forEach((s,i)=>s.classList.toggle('on',i<+l));
+ const from=invNow,to=+inv,tok=++HT,t0=performance.now();invNow=to;
+ (function f(t){if(tok!==HT)return;const p=RM?1:Math.min(1,(t-t0)/600);$('#inv').textContent=Math.round(from+(to-from)*p);if(p<1)requestAnimationFrame(f)})(t0);
+ hudFace=face;drawFace($('#hudFace'),face)}
+if(!RM)setInterval(()=>{drawFace($('#hudFace'),hudFace,true);setTimeout(()=>drawFace($('#hudFace'),hudFace),140)},3700);
+
+/* ===== сцены ===== */
+function loop(fn){const tok=TOK,t0=performance.now();(function f(t){if(tok!==TOK)return;if(fn((t-t0)/1000)!==false)requestAnimationFrame(f)})(t0)}
+function walkIn(cv,face,fromX,dur,jump){const c=cv.getContext('2d');
+ loop(t=>{c.clearRect(0,0,80,190);const p=RM?1:Math.min(1,t/dur),walking=p<1,ph=t*9;
+  cv.style.transform=`translateX(${Math.round(fromX*(1-p)/3)*3}px)`;
+  let bob=walking?-Math.round(Math.abs(Math.sin(ph))*2):Math.floor(t/1.7)%2;
+  if(jump&&!walking&&t-dur<2.4)bob=-Math.round(Math.abs(Math.sin((t-dur)*5))*8);
+  person(c,'a',40,12,{face:walking?'neutral':face,bob,arm:walking?Math.round(Math.sin(ph)*2):0,up:jump&&!walking&&t-dur<2.4,blink:!walking&&(t%3.8)<.14});
+  return !RM})}
+const NODES=[40,128,216,304,392],GC=['#FFD200','#41E08A','#5CC8FF','#FF7AB6','#C9B8FF'];
+function road(c,st,wx,fr,alert){c.clearRect(0,0,432,44);
+ for(let x=0;x<432;x+=6)R(c,x,38,4,2,'rgba(255,255,255,.3)');
+ NODES.forEach((nx,i)=>{R(c,nx-4,34,8,8,st[i]===2?GC[i]:st[i]===1?'#FF5C5C':'#6C78C8');R(c,nx-3,35,6,1,'rgba(255,255,255,.45)')});
+ mini(c,wx,8,fr);
+ if(alert){R(c,wx+3,-1,6,8,'#fff');R(c,wx+5,0,2,4,'#FF5C5C');R(c,wx+5,5,2,1,'#FF5C5C')}}
+function ejmRun(){const c=$('#roadcv').getContext('2d'),pains=$$('#s-ejm .pain');let st=[0,0,0,0,0],wx=-14,fr=0,alert=false;
+ pains.forEach(p=>p.classList.remove('hit','fixed'));
+ if(RM){st=st.map(()=>2);pains.forEach(p=>p.classList.add('hit','fixed'));road(c,st,416,0,false);return}
+ const steps=[];NODES.forEach((nx,i)=>{steps.push({to:nx-6});steps.push({pause:.55,hit:i})});steps.push({to:416});for(let i=0;i<5;i++)steps.push({pause:.38,fix:i});
+ let k=0,last=0,ph=0,until=-1;
+ loop(t=>{const dt=Math.min(.05,t-last);last=t;if(t<.9){road(c,st,wx,0,false);return}
+  const s=steps[k];let walking=false;
+  if(s&&s.to!=null){const d=s.to-wx;if(Math.abs(d)<.6){wx=s.to;k++}else{wx+=Math.sign(d)*Math.min(Math.abs(d),130*dt);ph+=dt*9;walking=true}}
+  else if(s){if(until<0){until=t+s.pause;if(s.hit!=null){st[s.hit]=1;pains[s.hit].classList.add('hit');alert=true}if(s.fix!=null){st[s.fix]=2;pains[s.fix].classList.add('fixed')}}
+   if(t>=until){until=-1;alert=false;k++}}
+  road(c,st,wx,walking?Math.floor(ph)%2:0,alert)})}
+function rankRun(){const cv=$('#rankA'),c=cv.getContext('2d');loop(t=>{c.clearRect(0,0,12,28);mini(c,0,1,t>2.2?0:Math.floor(t*8)%2);return !RM})}
+
+/* ===== навигация ===== */
+const S=$$('.slide');let cur=-1,pending=null,WT=0;
+const wipe=$('#wipe'),wc=wipe.getContext('2d'),CELLS=[...Array(144).keys()];
+function transition(cb){if(pending){const p=pending;pending=null;p()}
+ if(RM||cur<0){cb();return}
+ const order=CELLS.slice().sort(()=>Math.random()-.5),tok=++WT;let t0=performance.now();pending=cb;wipe.style.display='block';
+ const paint=(a,b)=>{wc.clearRect(0,0,16,9);wc.fillStyle='#0F1850';for(let j=a;j<b;j++){const i=order[j];wc.fillRect(i%16,i/16|0,1,1)}};
+ (function f(t){if(tok!==WT)return;const p=(t-t0)/160;
+  if(p<1){paint(0,Math.floor(p*144));requestAnimationFrame(f)}
+  else{if(pending){pending=null;cb()}t0=t;(function g(t){if(tok!==WT)return;const q=Math.min(1,(t-t0)/180);paint(Math.floor(q*144),144);if(q<1)requestAnimationFrame(g);else wipe.style.display='none'})(t)}})(t0)}
+function show(n){TOK++;if(cur>=0)S[cur].classList.remove('active');cur=n;const s=S[n];void s.offsetWidth;s.classList.add('active');hud(s);
+ $$('.count',s).forEach(countUp);$$('canvas.face',s).forEach(cv=>drawFace(cv,cv.dataset.face));
+ if(s.id==='s-cover')walkIn($('#cvA'),'smile',540,1.8,false);
+ if(s.id==='s-final')walkIn($('#finA'),'joy',0,.01,true);
+ if(s.id==='s-ejm')ejmRun();
+ if(s.id==='s-rank')rankRun();
+ history.replaceState(null,'','#'+(n+1));$('#cnt').textContent=(n+1)+'/'+S.length;$('#prog').style.width=((n+1)/S.length*100)+'%';
+ const a=$('aside.notes',s);$('#notesSp').textContent=a?a.dataset.sp:'';$('#notesText').textContent=a?a.textContent:''}
+function go(n){flush();n=Math.max(0,Math.min(S.length-1,n));if(n===cur)return;transition(()=>show(n))}
+const flush=()=>{if(pending){const p=pending;pending=null;p()}};
+const next=()=>{flush();go(cur+1)},prev=()=>{flush();go(cur-1)};
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key,c=e.code;
+ if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].includes(k)){e.preventDefault();next()}
+ else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev()}
+ else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+ else if(c==='KeyN')document.body.classList.toggle('shownotes');
+ else if(c==='KeyF'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}});
+$('#stage').addEventListener('click',e=>{if(e.target.closest('a,#notes'))return;(e.clientX<innerWidth*.3?prev:next)()});
+function fit(){$('#stage').style.setProperty('--s',Math.min(innerWidth/1920,innerHeight/1080))}
+addEventListener('resize',fit);fit();
+const h0=parseInt(location.hash.slice(1),10);show(h0>=1&&h0<=S.length?h0-1:0);
+</script>
+</body>
+</html>
