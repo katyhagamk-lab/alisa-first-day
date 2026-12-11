@@ -13,7 +13,7 @@ header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18p
 header h1{font:700 26px/1.15 var(--story);color:var(--blue);margin-right:auto}
 header nav{display:flex;gap:6px;background:#fff;border-radius:999px;padding:5px;box-shadow:var(--sh)}
 header nav button{background:none;border-radius:999px;padding:8px 16px;font-weight:700;color:var(--blue);font-size:14px}
-header nav button[aria-pressed=true]{background:var(--blue);color:#fff}
+header nav button[aria-pressed=true]{background:var(--blue);color:#fff}a.hb{text-decoration:none;display:inline-block}nav a{display:inline-block;border-radius:999px;padding:8px 16px;font-weight:700;color:var(--blue);font-size:14px;text-decoration:none}nav a:hover{text-decoration:underline}
 .card{background:#fff;border-radius:22px;box-shadow:var(--sh)}
 .tg{display:inline-block;color:#fff;font-weight:700;border-radius:999px;padding:3px 11px;font-size:12.5px;letter-spacing:.03em}
 .tg.a{background:var(--R)}.tg.b{background:var(--G)}
@@ -188,7 +188,7 @@ iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:18px;box-shadow:var(-
 </style></head><body>
 <div class="wrap">
  <header><h1>Первый день Алисы</h1>
-  <nav aria-label="Разделы"><button data-v="menu" aria-pressed="true">Начало</button><button data-v="map" aria-pressed="false">Карта пути</button></nav></header>
+  <nav aria-label="Разделы"><button data-v="menu" aria-pressed="true">Начало</button><button data-v="map" aria-pressed="false">Карта пути</button><a href="seminar-5/" target="_blank" rel="noopener">Презентация, семинар 5 ↗</a></nav></header>
  <main id="view"></main>
  <p class="decl">Учебный проект по курсу «Управление человеческими ресурсами», семинар «Визуализация и анализ опыта сотрудника». Персона Алисы — из задания семинара; первое задание, имена коллег, реплики и сроки — модель команды. Подготовлено с помощью ИИ-ассистента Claude (Anthropic).</p>
 </div>
@@ -569,10 +569,11 @@ function finishAct(){const g=ST.g;if(!g||g.phase!=='act'||!$('#dev')||$('#dvgo')
 function actKey(e){const g=ST.g;if($('#ntf')){openDev();return}const go=$('#dvgo');if(go&&!go.disabled)finishAct()}
 /* карта пути (EJM) внутри игры */
 const MAPSRC='karta-puti.html';
+const PRES='seminar-5/';
 const MX=i=>(198+i*1682/6)/19.2;
 function openMap(){const g=ST.g;if(!g)return;let o=$('#mapov');
  if(!o){o=document.createElement('div');o.className='mapov';o.id='mapov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Карта пути Алисы');
-  o.innerHTML='<div class="mp-h"><b>Карта пути Алисы · EJM</b><span class="mp-c" id="mpc"></span><button class="hb" id="mpx">Вернуться в игру ✕</button></div>'+
+  o.innerHTML='<div class="mp-h"><b>Карта пути Алисы · EJM</b><span class="mp-c" id="mpc"></span><a class="hb" href="'+PRES+'" target="_blank" rel="noopener">Презентация семинара 5 ↗</a> <button class="hb" id="mpx">Вернуться в игру ✕</button></div>'+
    '<div class="mp-box"><iframe src="'+MAPSRC+'" title="Карта пути Алисы: as is и to be" tabindex="-1"></iframe><div class="mp-col" id="mpcol"></div><div class="mp-row" id="mprow"><span id="mptag"></span></div></div>'+
    '<p class="mp-n" id="mpn"></p>';
   $('.stage').appendChild(o);$('#mpx').addEventListener('click',closeMap)}
@@ -597,7 +598,7 @@ document.querySelectorAll('header [data-v]').forEach(b=>b.addEventListener('clic
 const meter=(k,ic,nm)=>'<div class="mt" id="m-'+k+'"><div class="l"><span><em>'+ic+'</em>'+nm+'</span><b></b></div><div class="bar"><i></i></div><span class="d"></span></div>';
 function startEp(ep){const s=EP[ep].start;
  $('#stage').innerHTML='<div class="stage" role="application" aria-label="Игра: '+EP[ep].name+'"><canvas id="cv" width="'+LW+'" height="'+LH+'" aria-hidden="true"></canvas>'+
-  '<div class="top"><div class="tl"><button class="hb" id="exit">☰ Меню</button><button class="hb" id="mapb">Карта пути</button><span class="hb epc '+ep+'">'+EP[ep].tag+' · '+EP[ep].name+'</span><div class="steps" id="steps"></div></div>'+
+  '<div class="top"><div class="tl"><button class="hb" id="exit">☰ Меню</button><button class="hb" id="mapb">Карта пути</button><a class="hb" href="'+PRES+'" target="_blank" rel="noopener">Презентация ↗</a><span class="hb epc '+ep+'">'+EP[ep].tag+' · '+EP[ep].name+'</span><div class="steps" id="steps"></div></div>'+
   '<div class="tr"><div class="meters">'+meter('m','♥','Алиса чувствует')+meter('rel','★','Руководитель')+meter('cl','◎','Задача')+'</div><span class="hb clock" id="clock"></span></div></div>'+
   '<div class="loc" id="loc"></div><div class="art" id="art"></div><div class="choices hidden" id="choices"></div>'+
   '<div class="dlg hidden" id="dlg"><div class="plate" id="plate"></div><div id="body"></div></div><div class="fade" id="fade"></div></div>';
